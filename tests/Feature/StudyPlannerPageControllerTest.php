@@ -1,0 +1,152 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\User;
+use Illuminate\Support\Facades\DB;
+use Laravel\Sanctum\Sanctum;
+use Tests\TestCase;
+
+class StudyPlannerPageControllerTest extends TestCase
+{
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->artisan('migrate');
+
+        $connection = DB::connection();
+        $connection->beginTransaction();
+
+        $this->beforeApplicationDestroyed(fn () => $connection->rollBack());
+    }
+
+    public function test_guest_is_redirected_to_login(): void
+    {
+        $this->get(route('planner.page'))
+            ->assertRedirect(route('login'));
+    }
+
+    public function test_authenticated_user_sees_the_planner_interface(): void
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)
+            ->get(route('planner.page'))
+            ->assertOk()
+            ->assertViewIs('planner.index')
+            ->assertSee('Smart Study Planner')
+            ->assertSee('/api/study-sessions');
+    }
+
+    public function test_user_can_create_and_complete_a_study_session_without_losing_history(): void
+    {
+        $user = User::factory()->create();
+        $subject = $user->subjects()->create(['name' => 'Physique']);
+        Sanctum::actingAs($user);
+
+        $created = $this->postJson('/api/study-sessions', [
+            'subject_id' => $subject->id,
+            'title' => 'Révision des forces',
+            'session_date' => '2026-12-01',
+            'start_time' => '18:30',
+            'duration_minutes' => 90,
+            'notes' => 'Faire les exercices',
+        ])->assertCreated();
+
+        $created->assertJsonPath('data.title', 'Révision des forces')
+            ->assertJsonPath('data.status', 'planned')
+            ->assertJsonPath('data.duration_minutes', 90);
+
+        $sessionId = $created->json('data.id');
+
+        $this->getJson('/api/study-sessions')
+            ->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.title', 'Révision des forces');
+
+        $this->putJson("/api/study-sessions/$sessionId", [
+            'title' => 'Révision terminée',
+            'subject_id' => $subject->id,
+            'session_date' => '2026-12-01',
+            'start_time' => '19:00',
+            'duration_minutes' => 60,
+            'status' => 'completed',
+        ])->assertOk()
+            ->assertJsonPath('data.status', 'completed');
+
+        $this->assertDatabaseHas('study_sessions', [
+            'id' => $sessionId,
+            'user_id' => $user->id,
+            'title' => 'Révision terminée',
+            'status' => 'completed',
+        ]);
+
+        $this->deleteJson("/api/study-sessions/$sessionId")
+            ->assertConflict();
+
+        $this->assertDatabaseHas('study_sessions', [
+            'id' => $sessionId,
+            'user_id' => $user->id,
+            'status' => 'completed',
+        ]);
+    }
+
+    public function test_user_can_delete_an_uncompleted_study_session(): void
+    {
+        $user = User::factory()->create();
+        $session = $user->studySessions()->create([
+            'title' => 'Séance à supprimer',
+            'session_date' => '2026-12-04',
+            'start_time' => '10:00',
+            'duration_minutes' => 45,
+        ]);
+        Sanctum::actingAs($user);
+
+        $this->deleteJson("/api/study-sessions/$session->id")
+            ->assertNoContent();
+
+        $this->assertDatabaseMissing('study_sessions', ['id' => $session->id]);
+    }
+
+    public function test_other_user_sessions_are_not_visible_or_modifiable(): void
+    {
+        $owner = User::factory()->create();
+        $otherUser = User::factory()->create();
+        $session = $owner->studySessions()->create([
+            'title' => 'Session privée',
+            'session_date' => '2026-12-02',
+            'start_time' => '10:00',
+            'duration_minutes' => 45,
+        ]);
+        Sanctum::actingAs($otherUser);
+
+        $this->getJson("/api/study-sessions/$session->id")
+            ->assertNotFound();
+        $this->putJson("/api/study-sessions/$session->id", [
+            'title' => 'Modification interdite',
+            'session_date' => '2026-12-02',
+            'start_time' => '10:00',
+            'duration_minutes' => 45,
+        ])->assertNotFound();
+        $this->deleteJson("/api/study-sessions/$session->id")
+            ->assertNotFound();
+    }
+
+    public function test_store_rejects_invalid_duration_and_foreign_subject(): void
+    {
+        $user = User::factory()->create();
+        $otherUser = User::factory()->create();
+        $foreignSubject = $otherUser->subjects()->create(['name' => 'Autre matière']);
+        Sanctum::actingAs($user);
+
+        $this->postJson('/api/study-sessions', [
+            'title' => 'Test',
+            'subject_id' => $foreignSubject->id,
+            'session_date' => '2026-12-03',
+            'start_time' => '14:00',
+            'duration_minutes' => 5,
+        ])->assertUnprocessable()
+            ->assertJsonValidationErrors(['subject_id', 'duration_minutes']);
+    }
+}
