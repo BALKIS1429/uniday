@@ -34,12 +34,14 @@ class ChallengesPageControllerTest extends TestCase
             ->get(route('challenges.page'))
             ->assertOk()
             ->assertViewHas('completedChallengeCount', 0)
-            ->assertSee('Challenges & Rewards');
+            ->assertSee('Défis')
+            ->assertSee('Récompenses');
     }
 
     public function test_completed_task_unlocks_first_challenge(): void
     {
         $user = User::factory()->create();
+
         $user->tasks()->create([
             'title' => 'Devoir accompli',
             'due_date' => '2026-12-10',

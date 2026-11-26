@@ -84,6 +84,7 @@ class SubjectApiTest extends TestCase
         $response->assertCreated()
             ->assertJsonPath('data.name', 'Biologie')
             ->assertJsonPath('data.description', 'Cours du semestre')
+            ->assertJsonPath('data.difficulty', 'medium')
             ->assertJsonMissingPath('data.user_id');
 
         $this->assertDatabaseHas('subjects', [

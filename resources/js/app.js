@@ -1812,18 +1812,30 @@ function initializePlannerManager() {
     }
 
     document.querySelector('#addSessionButton').addEventListener('click', openCreate);
+    document.querySelector('#addSessionFromEmpty')?.addEventListener('click', openCreate);
     document.querySelector('#manageAvailabilityButton').addEventListener('click', openAvailabilityModal);
     subject.addEventListener('change', renderChapterOptions);
     referenceDate.value = localDateValue();
+    function setPlannerViewButtonState(activeButton) {
+        document.querySelectorAll('[data-planner-view]').forEach((viewButton) => {
+            const isActive = viewButton === activeButton;
+            viewButton.classList.toggle('active', isActive);
+            viewButton.classList.toggle('bg-primary', isActive);
+            viewButton.classList.toggle('text-white', isActive);
+            viewButton.classList.toggle('shadow-sm', isActive);
+            viewButton.classList.toggle('text-text-secondary', !isActive);
+            viewButton.classList.toggle('hover:text-text', !isActive);
+        });
+    }
+
     document.querySelectorAll('[data-planner-view]').forEach((button) => {
         button.addEventListener('click', () => {
             viewMode = button.dataset.plannerView;
-            document.querySelectorAll('[data-planner-view]').forEach((viewButton) => {
-                viewButton.classList.toggle('active', viewButton === button);
-            });
+            setPlannerViewButtonState(button);
             renderSessions();
         });
     });
+    setPlannerViewButtonState(document.querySelector('[data-planner-view].active'));
     referenceDate.addEventListener('change', renderSessions);
 
     list.addEventListener('click', async (event) => {
@@ -1885,34 +1897,56 @@ function initializePlannerManager() {
         }
     });
 
-    document.querySelector('#generatePlanButton').addEventListener('click', async () => {
+    const generatePlanButton = document.querySelector('#generatePlanButton');
+    const reorganizePlanButton = document.querySelector('#reorganizePlanButton');
+
+    async function runPlanAction(endpoint, confirmMessage, failureMessage) {
+        if (confirmMessage && !window.confirm(confirmMessage)) {
+            return;
+        }
+
+        generatePlanButton.disabled = true;
+        reorganizePlanButton.disabled = true;
+
         try {
-            const payload = await requestApi(`${planApiUrl}/generate`, { method: 'POST' });
+            const payload = await requestApi(`${planApiUrl}/${endpoint}`, { method: 'POST' });
             await loadSessions();
             const result = payload?.data;
             const warnings = Array.isArray(result?.warnings) ? result.warnings : [];
+            const generated = Number(result?.generated_count) || 0;
+            const reused = Number(result?.reused_count) || 0;
+            const summary = [];
+
+            if (generated > 0) {
+                summary.push(`${generated} séance(s) créée(s).`);
+            }
+
+            if (reused > 0) {
+                summary.push(`${reused} séance(s) réutilisée(s).`);
+            }
+
             showFeedback(
-                [result?.message, ...warnings].filter(Boolean).join(' '),
+                [result?.message, ...summary, ...warnings].filter(Boolean).join(' '),
                 warnings.length > 0 ? 'warning' : 'success',
             );
         } catch (error) {
-            showFeedback(error.message || 'Le planning n’a pas pu être généré.', 'danger');
+            showFeedback(error.message || failureMessage, 'danger');
+        } finally {
+            generatePlanButton.disabled = false;
+            reorganizePlanButton.disabled = false;
         }
+    }
+
+    generatePlanButton.addEventListener('click', () => {
+        runPlanAction('generate', null, 'Le planning n’a pas pu être généré.');
     });
 
-    document.querySelector('#reorganizePlanButton').addEventListener('click', async () => {
-        try {
-            const payload = await requestApi(`${planApiUrl}/reorganize`, { method: 'POST' });
-            await loadSessions();
-            const result = payload?.data;
-            const warnings = Array.isArray(result?.warnings) ? result.warnings : [];
-            showFeedback(
-                [result?.message, ...warnings].filter(Boolean).join(' '),
-                warnings.length > 0 ? 'warning' : 'success',
-            );
-        } catch (error) {
-            showFeedback(error.message || 'Le planning n’a pas pu être réorganisé.', 'danger');
-        }
+    reorganizePlanButton.addEventListener('click', () => {
+        runPlanAction(
+            'reorganize',
+            'Réorganiser le planning ? Les séances automatiques à venir seront replanifiées. Les séances terminées sont conservées.',
+            'Le planning n’a pas pu être réorganisé.',
+        );
     });
 
     form.addEventListener('submit', async (event) => {

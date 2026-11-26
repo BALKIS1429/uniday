@@ -34,6 +34,7 @@ class NotificationSettingController extends Controller
 
         if ($setting === null) {
             $setting = $request->user()->notificationSetting()->create([]);
+            $setting->refresh();
         }
 
         $setting->update($request->validate([
@@ -50,7 +51,7 @@ class NotificationSettingController extends Controller
 
     public function destroy(Request $request): Response
     {
-        $request->user()->notificationSetting()?->delete();
+        $request->user()->notificationSetting?->delete();
 
         return response()->noContent();
     }

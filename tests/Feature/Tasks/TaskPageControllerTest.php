@@ -40,7 +40,7 @@ class TaskPageControllerTest extends TestCase
             ->assertSee('<option value="medium" selected>Moyenne</option>', false)
             ->assertSee('<option value="high">Haute</option>', false)
             ->assertSee('<option value="completed">Terminée</option>', false)
-            ->assertSee('<button class="btn btn-primary" type="submit" id="saveTaskButton">Ajouter</button>', false)
+            ->assertSee('<button type="submit" id="saveTaskButton" class="btn-primary">Ajouter</button>', false)
             ->assertSee('Rechercher un titre')
             ->assertSee('Tri par date limite')
             ->assertSee(route('tasks.page'))

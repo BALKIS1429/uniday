@@ -26,6 +26,7 @@ class SubjectController extends Controller
     public function store(SubjectRequest $request): JsonResponse
     {
         $subject = $request->user()->subjects()->create($request->validated());
+        $subject->refresh();
 
         return (new SubjectResource($subject))->response()->setStatusCode(Response::HTTP_CREATED);
     }

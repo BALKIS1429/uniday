@@ -53,6 +53,22 @@ class DashboardPageController extends Controller
         $completedStudySessionCount = $user->studySessions()
             ->where('status', 'completed')
             ->count();
+        $totalStudyMinutes = (int) $user->studySessions()
+            ->where('status', 'completed')
+            ->sum('duration_minutes');
+        $totalStudyHours = $totalStudyMinutes > 0
+            ? round($totalStudyMinutes / 60, 1)
+            : 0;
+        $completedSessionDates = $user->studySessions()
+            ->where('status', 'completed')
+            ->whereDate('session_date', '<=', today()->toDateString())
+            ->orderByDesc('session_date')
+            ->get(['session_date'])
+            ->map(fn ($session): string => $session->session_date->toDateString())
+            ->unique()
+            ->values()
+            ->all();
+        $currentStreak = $this->calculateCurrentStreak($completedSessionDates);
         $upcomingStudySessions = $user->studySessions()
             ->with(['subject:id,name', 'chapter:id,title'])
             ->whereNull('superseded_at')
@@ -105,8 +121,43 @@ class DashboardPageController extends Controller
                 ? (int) today()->diffInDays($nextExam->exam_date, false)
                 : null,
             'completedStudySessionCount' => $completedStudySessionCount,
+            'totalStudyHours' => $totalStudyHours,
+            'currentStreak' => $currentStreak,
             'upcomingStudySessions' => $upcomingStudySessions,
             'revisionProgressPercentage' => $revisionProgressPercentage,
         ]);
+    }
+
+    /**
+     * Count consecutive days, ending today or yesterday, with a completed session.
+     *
+     * @param array<int, string> $completedDates
+     */
+    private function calculateCurrentStreak(array $completedDates): int
+    {
+        if ($completedDates === []) {
+            return 0;
+        }
+
+        $today = today();
+        $latest = $completedDates[0];
+
+        if ($latest === $today->toDateString()) {
+            $cursor = $today->copy();
+        } elseif ($latest === $today->copy()->subDay()->toDateString()) {
+            $cursor = $today->copy()->subDay();
+        } else {
+            return 0;
+        }
+
+        $dateSet = array_flip($completedDates);
+        $streak = 0;
+
+        while (isset($dateSet[$cursor->toDateString()])) {
+            $streak++;
+            $cursor->subDay();
+        }
+
+        return $streak;
     }
 }

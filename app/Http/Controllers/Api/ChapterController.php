@@ -31,6 +31,7 @@ class ChapterController extends Controller
         $data = $request->validated();
         $subject = $request->user()->subjects()->findOrFail($data['subject_id']);
         $chapter = $subject->chapters()->create(Arr::except($data, 'subject_id'));
+        $chapter->refresh();
 
         return response()->json(['data' => $chapter->load('subject:id,name')], Response::HTTP_CREATED);
     }

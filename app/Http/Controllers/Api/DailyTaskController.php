@@ -23,7 +23,10 @@ class DailyTaskController extends Controller
 
     public function store(DailyTaskRequest $request): JsonResponse
     {
-        $task = $request->user()->dailyTasks()->create($request->validated());
+        $task = $request->user()->dailyTasks()->create(array_merge([
+            'priority' => 'medium',
+            'is_completed' => false,
+        ], $request->validated()));
 
         return response()->json(['data' => new DailyTaskResource($task)], Response::HTTP_CREATED);
     }

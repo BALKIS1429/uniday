@@ -149,4 +149,122 @@ class StudyPlannerPageControllerTest extends TestCase
         ])->assertUnprocessable()
             ->assertJsonValidationErrors(['subject_id', 'duration_minutes']);
     }
+
+    public function test_store_rejects_a_chapter_owned_by_another_user(): void
+    {
+        $user = User::factory()->create();
+        $otherUser = User::factory()->create();
+        $subject = $user->subjects()->create(['name' => 'Mathématiques']);
+        $otherChapter = $otherUser->subjects()->create(['name' => 'Physique'])
+            ->chapters()
+            ->create([
+                'title' => 'Chapitre privé',
+                'estimated_minutes' => 60,
+                'position' => 1,
+            ]);
+        Sanctum::actingAs($user);
+
+        $this->postJson('/api/study-sessions', [
+            'title' => 'Séance',
+            'subject_id' => $subject->id,
+            'chapter_id' => $otherChapter->id,
+            'session_date' => '2026-12-03',
+            'start_time' => '14:00',
+            'duration_minutes' => 60,
+        ])->assertUnprocessable()
+            ->assertJsonValidationErrors(['chapter_id']);
+    }
+
+    public function test_store_rejects_a_chapter_from_a_different_subject(): void
+    {
+        $user = User::factory()->create();
+        $subject = $user->subjects()->create(['name' => 'Mathématiques']);
+        $otherSubject = $user->subjects()->create(['name' => 'Physique']);
+        $otherChapter = $otherSubject->chapters()->create([
+            'title' => 'Chapitre de physique',
+            'estimated_minutes' => 60,
+            'position' => 1,
+        ]);
+        Sanctum::actingAs($user);
+
+        $this->postJson('/api/study-sessions', [
+            'title' => 'Séance',
+            'subject_id' => $subject->id,
+            'chapter_id' => $otherChapter->id,
+            'session_date' => '2026-12-03',
+            'start_time' => '14:00',
+            'duration_minutes' => 60,
+        ])->assertUnprocessable()
+            ->assertJsonValidationErrors(['chapter_id']);
+    }
+
+    public function test_store_rejects_an_exam_owned_by_another_user(): void
+    {
+        $user = User::factory()->create();
+        $otherUser = User::factory()->create();
+        $subject = $user->subjects()->create(['name' => 'Mathématiques']);
+        $otherSubject = $otherUser->subjects()->create(['name' => 'Physique']);
+        $otherExam = $otherUser->exams()->create([
+            'subject_id' => $otherSubject->id,
+            'exam_date' => '2026-12-10',
+            'exam_type' => 'Final',
+        ]);
+        Sanctum::actingAs($user);
+
+        $this->postJson('/api/study-sessions', [
+            'title' => 'Séance',
+            'subject_id' => $subject->id,
+            'exam_id' => $otherExam->id,
+            'session_date' => '2026-12-03',
+            'start_time' => '14:00',
+            'duration_minutes' => 60,
+        ])->assertUnprocessable()
+            ->assertJsonValidationErrors(['exam_id']);
+    }
+
+    public function test_store_rejects_a_session_scheduled_on_or_after_the_linked_exam(): void
+    {
+        $user = User::factory()->create();
+        $subject = $user->subjects()->create(['name' => 'Mathématiques']);
+        $exam = $user->exams()->create([
+            'subject_id' => $subject->id,
+            'exam_date' => '2026-12-10',
+            'exam_type' => 'Final',
+        ]);
+        Sanctum::actingAs($user);
+
+        $this->postJson('/api/study-sessions', [
+            'title' => 'Séance',
+            'subject_id' => $subject->id,
+            'exam_id' => $exam->id,
+            'session_date' => '2026-12-10',
+            'start_time' => '14:00',
+            'duration_minutes' => 60,
+        ])->assertUnprocessable()
+            ->assertJsonValidationErrors(['session_date']);
+    }
+
+    public function test_store_rejects_an_overlapping_session(): void
+    {
+        $user = User::factory()->create();
+        $subject = $user->subjects()->create(['name' => 'Mathématiques']);
+        $user->studySessions()->create([
+            'subject_id' => $subject->id,
+            'title' => 'Séance existante',
+            'session_date' => '2026-12-03',
+            'start_time' => '10:00',
+            'duration_minutes' => 60,
+            'status' => 'planned',
+        ]);
+        Sanctum::actingAs($user);
+
+        $this->postJson('/api/study-sessions', [
+            'title' => 'Séance en conflit',
+            'subject_id' => $subject->id,
+            'session_date' => '2026-12-03',
+            'start_time' => '10:30',
+            'duration_minutes' => 60,
+        ])->assertUnprocessable()
+            ->assertJsonValidationErrors(['start_time']);
+    }
 }

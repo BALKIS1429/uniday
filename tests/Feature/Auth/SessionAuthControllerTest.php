@@ -93,9 +93,8 @@ class SessionAuthControllerTest extends TestCase
         $this->actingAs($user)
             ->get(route('dashboard'))
             ->assertOk()
-            ->assertViewIs('welcome')
-            ->assertSee('Dashboard')
-            ->assertSee(route('dashboard'));
+            ->assertViewIs('dashboard')
+            ->assertSee('Cette semaine');
     }
 
     public function test_registration_rejects_duplicate_email_with_french_validation_error(): void

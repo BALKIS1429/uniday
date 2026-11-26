@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Api;
 
 use App\Models\Exam;
+use Carbon\Carbon;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -27,13 +28,19 @@ class ExamRequest extends FormRequest
     {
         $required = $this->isMethod('PATCH') ? 'sometimes' : 'required';
 
+        $examDateRules = [$required, 'date'];
+
+        if ($this->isMethod('POST')) {
+            $examDateRules[] = 'after_or_equal:today';
+        }
+
         return [
             'subject_id' => [
                 $required,
                 'integer',
                 Rule::exists('subjects', 'id')->where('user_id', $this->user()->getAuthIdentifier()),
             ],
-            'exam_date' => [$required, 'date', 'after_or_equal:today'],
+            'exam_date' => $examDateRules,
             'exam_time' => ['sometimes', 'nullable', 'date_format:H:i'],
             'exam_type' => [$required, 'string', 'max:80'],
             'notes' => ['sometimes', 'nullable', 'string', 'max:2000'],
@@ -60,6 +67,17 @@ class ExamRequest extends FormRequest
 
                 if ($subjectId === null || $examDate === null || $examType === null) {
                     return;
+                }
+
+                if ($existingExam !== null && $this->filled('exam_date')) {
+                    $requestedDate = Carbon::parse((string) $this->input('exam_date'));
+
+                    if (
+                        $requestedDate->lt(today())
+                        && $requestedDate->toDateString() !== $existingExam->exam_date->toDateString()
+                    ) {
+                        $validator->errors()->add('exam_date', 'La nouvelle date de l’examen ne peut pas être dans le passé.');
+                    }
                 }
 
                 $exam = Exam::query()

@@ -62,6 +62,7 @@ class SettingsPageController extends Controller
         $notificationSetting = $user->notificationSetting;
         if ($notificationSetting === null) {
             $notificationSetting = $user->notificationSetting()->create([]);
+            $notificationSetting->refresh();
         }
 
         $validated = $request->validate([

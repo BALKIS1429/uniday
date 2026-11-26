@@ -32,7 +32,10 @@ class DashboardPageControllerTest extends TestCase
 
         $user = User::factory()->create(['name' => 'Nour']);
         $otherUser = User::factory()->create();
-        $subject = $user->subjects()->create(['name' => 'Mathématiques']);
+
+        $subject = $user->subjects()->create([
+            'name' => 'Mathématiques',
+        ]);
 
         $user->tasks()->create([
             'subject_id' => $subject->id,
@@ -41,6 +44,7 @@ class DashboardPageControllerTest extends TestCase
             'status' => 'completed',
             'priority' => 'medium',
         ]);
+
         $user->tasks()->create([
             'subject_id' => $subject->id,
             'title' => 'Exercice à venir',
@@ -49,7 +53,10 @@ class DashboardPageControllerTest extends TestCase
             'priority' => 'high',
         ]);
 
-        $otherUser->subjects()->create(['name' => 'Matière privée']);
+        $otherUser->subjects()->create([
+            'name' => 'Matière privée',
+        ]);
+
         $otherUser->tasks()->create([
             'title' => 'Devoir privé',
             'due_date' => '2026-12-11',
@@ -59,7 +66,7 @@ class DashboardPageControllerTest extends TestCase
         $this->actingAs($user)
             ->get(route('dashboard'))
             ->assertOk()
-            ->assertViewIs('welcome')
+            ->assertViewIs('dashboard')
             ->assertViewHas('subjectCount', 1)
             ->assertViewHas('taskCount', 2)
             ->assertViewHas('completedTaskCount', 1)
@@ -75,6 +82,7 @@ class DashboardPageControllerTest extends TestCase
     public function test_empty_dashboard_shows_zero_progress_and_empty_states(): void
     {
         $this->travelTo('2026-11-25 10:00:00');
+
         $user = User::factory()->create();
 
         $this->actingAs($user)
@@ -85,7 +93,78 @@ class DashboardPageControllerTest extends TestCase
             ->assertViewHas('completedTaskCount', 0)
             ->assertViewHas('pendingTaskCount', 0)
             ->assertViewHas('completionPercentage', 0)
+            ->assertViewHas('completedStudySessionCount', 0)
+            ->assertViewHas('totalStudyHours', 0)
+            ->assertViewHas('currentStreak', 0)
             ->assertSee('Aucun devoir à venir')
-            ->assertSee('Ajoutez votre premier devoir');
+            ->assertSee('Commencez par ajouter votre premier devoir.');
+    }
+
+    public function test_dashboard_reports_real_study_hours_and_streak_from_completed_sessions(): void
+    {
+        $this->travelTo('2026-11-25 10:00:00');
+
+        $user = User::factory()->create();
+        $otherUser = User::factory()->create();
+
+        foreach (['2026-11-23', '2026-11-24', '2026-11-25'] as $date) {
+            $user->studySessions()->create([
+                'title' => 'Session '.$date,
+                'session_date' => $date,
+                'start_time' => '09:00',
+                'duration_minutes' => 60,
+                'status' => 'completed',
+            ]);
+        }
+
+        $user->studySessions()->create([
+            'title' => 'Session planifiée',
+            'session_date' => '2026-11-25',
+            'start_time' => '14:00',
+            'duration_minutes' => 120,
+            'status' => 'planned',
+        ]);
+
+        $otherUser->studySessions()->create([
+            'title' => 'Session privée',
+            'session_date' => '2026-11-25',
+            'start_time' => '09:00',
+            'duration_minutes' => 180,
+            'status' => 'completed',
+        ]);
+
+        $this->actingAs($user)
+            ->get(route('dashboard'))
+            ->assertOk()
+            ->assertViewHas('completedStudySessionCount', 3)
+            ->assertViewHas('totalStudyHours', 3.0)
+            ->assertViewHas('currentStreak', 3)
+            ->assertSee('3 h')
+            ->assertSee('3 jours')
+            ->assertDontSee('Session privée');
+    }
+
+    public function test_streak_continues_from_yesterday_and_stops_at_a_gap(): void
+    {
+        $this->travelTo('2026-11-25 10:00:00');
+
+        $user = User::factory()->create();
+
+        foreach (['2026-11-22', '2026-11-23', '2026-11-24', '2026-11-26'] as $date) {
+            $user->studySessions()->create([
+                'title' => 'Session '.$date,
+                'session_date' => $date,
+                'start_time' => '09:00',
+                'duration_minutes' => 60,
+                'status' => 'completed',
+            ]);
+        }
+
+        $this->actingAs($user)
+            ->get(route('dashboard'))
+            ->assertOk()
+            ->assertViewHas('completedStudySessionCount', 4)
+            ->assertViewHas('totalStudyHours', 4.0)
+            ->assertViewHas('currentStreak', 3);
     }
 }
