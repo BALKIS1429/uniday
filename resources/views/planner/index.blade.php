@@ -65,6 +65,7 @@
                         <button type="button" data-planner-view="all" class="planner-view-btn px-3 py-1.5 text-sm font-medium rounded-md text-text-secondary hover:text-text transition-colors active">Toutes</button>
                         <button type="button" data-planner-view="day" class="planner-view-btn px-3 py-1.5 text-sm font-medium rounded-md text-text-secondary hover:text-text transition-colors">Jour</button>
                         <button type="button" data-planner-view="week" class="planner-view-btn px-3 py-1.5 text-sm font-medium rounded-md text-text-secondary hover:text-text transition-colors">Semaine</button>
+                        <button type="button" data-planner-view="month" class="planner-view-btn px-3 py-1.5 text-sm font-medium rounded-md text-text-secondary hover:text-text transition-colors">Mois</button>
                     </div>
                     <input type="date" id="plannerReferenceDate" class="input w-auto sm:w-[160px]" aria-label="Date de référence du planning">
                 </div>

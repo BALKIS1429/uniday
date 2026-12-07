@@ -104,6 +104,52 @@
             </article>
         </div>
 
+        @if ($academicAlerts->isNotEmpty())
+            <section class="grid gap-3 md:grid-cols-3" aria-label="Alertes académiques">
+                @foreach ($academicAlerts as $alert)
+                    <article class="flex items-start gap-3 rounded-2xl border border-border bg-surface p-4 shadow-card">
+                        <span class="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl {{ $alert['type'] === 'overdue' ? 'bg-red-50 text-danger' : ($alert['type'] === 'exam' ? 'bg-amber-50 text-warning' : 'bg-primary-light text-primary') }}">
+                            @if ($alert['type'] === 'overdue')
+                                <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg>
+                            @elseif ($alert['type'] === 'exam')
+                                <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                            @else
+                                <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                            @endif
+                        </span>
+                        <div class="min-w-0">
+                            <h2 class="font-semibold text-text">{{ $alert['title'] }}</h2>
+                            <p class="mt-1 text-xs leading-relaxed text-text-muted">{{ $alert['description'] }}</p>
+                        </div>
+                    </article>
+                @endforeach
+            </section>
+        @endif
+
+        @if ($todayTasks->isNotEmpty())
+            <section class="card">
+                <div class="card-header">
+                    <div>
+                        <p class="eyebrow">Aujourd’hui</p>
+                        <h2 class="section-title mt-1">Devoirs du jour</h2>
+                    </div>
+                </div>
+                <div class="divide-y divide-border">
+                    @foreach ($todayTasks as $task)
+                        <div class="flex items-center justify-between gap-4 px-5 py-4 sm:px-6">
+                            <div class="min-w-0">
+                                <p class="truncate font-semibold text-text">{{ $task->title }}</p>
+                                <p class="mt-1 text-xs text-text-muted">{{ $task->subject?->name ?? 'Sans matière' }}</p>
+                            </div>
+                            <span class="badge badge-{{ $task->priority->value === 'high' ? 'danger' : ($task->priority->value === 'medium' ? 'warning' : 'neutral') }}">
+                                {{ $task->priority->value === 'high' ? 'Priorité haute' : ($task->priority->value === 'medium' ? 'Priorité moyenne' : 'Priorité basse') }}
+                            </span>
+                        </div>
+                    @endforeach
+                </div>
+            </section>
+        @endif
+
         {{-- Main content ---------------------------------------------------------}}
         <div class="grid gap-6 lg:grid-cols-3">
             <div class="space-y-6 lg:col-span-2">

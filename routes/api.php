@@ -4,6 +4,7 @@ use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\ChapterController;
 use App\Http\Controllers\Api\DailyTaskController;
 use App\Http\Controllers\Api\ExamController;
+use App\Http\Controllers\Api\GlobalSearchController;
 use App\Http\Controllers\Api\NotificationSettingController;
 use App\Http\Controllers\Api\StudyAvailabilityController;
 use App\Http\Controllers\Api\StudyPlanController;
@@ -37,4 +38,5 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::put('notification-settings', [NotificationSettingController::class, 'update']);
     Route::delete('notification-settings', [NotificationSettingController::class, 'destroy']);
     Route::get('weather', [WeatherController::class, 'show']);
+    Route::get('search', [GlobalSearchController::class, 'index']);
 });

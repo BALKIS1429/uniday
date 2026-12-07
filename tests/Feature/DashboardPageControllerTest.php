@@ -144,6 +144,63 @@ class DashboardPageControllerTest extends TestCase
             ->assertDontSee('Session privée');
     }
 
+    public function test_dashboard_reports_today_tasks_sessions_and_month_activity(): void
+    {
+        $this->travelTo('2026-11-25 10:00:00');
+
+        $user = User::factory()->create();
+        $subject = $user->subjects()->create(['name' => 'Architecture']);
+
+        $user->tasks()->create([
+            'subject_id' => $subject->id,
+            'title' => 'Devoir du jour',
+            'due_date' => '2026-11-25',
+            'status' => 'pending',
+            'priority' => 'high',
+        ]);
+        $user->tasks()->create([
+            'subject_id' => $subject->id,
+            'title' => 'Devoir terminé ce mois',
+            'due_date' => '2026-11-20',
+            'status' => 'completed',
+            'priority' => 'medium',
+        ]);
+        $user->tasks()->create([
+            'subject_id' => $subject->id,
+            'title' => 'Devoir en retard',
+            'due_date' => '2026-11-24',
+            'status' => 'in_progress',
+            'priority' => 'medium',
+        ]);
+        $user->studySessions()->create([
+            'subject_id' => $subject->id,
+            'title' => 'Révision du jour',
+            'session_date' => '2026-11-25',
+            'start_time' => '14:00',
+            'duration_minutes' => 45,
+            'status' => 'planned',
+        ]);
+        $user->studySessions()->create([
+            'subject_id' => $subject->id,
+            'title' => 'Séance terminée ce mois',
+            'session_date' => '2026-11-20',
+            'start_time' => '09:00',
+            'duration_minutes' => 90,
+            'status' => 'completed',
+        ]);
+
+        $this->actingAs($user)
+            ->get(route('dashboard'))
+            ->assertOk()
+            ->assertViewHas('todayTasks', fn ($tasks) => $tasks->contains('title', 'Devoir du jour'))
+            ->assertViewHas('todayStudySessions', fn ($sessions) => $sessions->contains('title', 'Révision du jour'))
+            ->assertViewHas('overdueTaskCount', 1)
+            ->assertViewHas('monthCompletedTasks', 1)
+            ->assertViewHas('monthStudyHours', 1.5)
+            ->assertSee('Devoir du jour')
+            ->assertSee('Révision du jour');
+    }
+
     public function test_streak_continues_from_yesterday_and_stops_at_a_gap(): void
     {
         $this->travelTo('2026-11-25 10:00:00');

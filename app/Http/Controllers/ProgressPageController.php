@@ -55,6 +55,28 @@ class ProgressPageController extends Controller
             ]);
         }
 
+        $monthStart = today()->startOfMonth();
+        $monthStudyMinutes = (int) $user->studySessions()
+            ->where('status', 'completed')
+            ->whereDate('session_date', '>=', $monthStart->toDateString())
+            ->sum('duration_minutes');
+        $monthCompletedSessions = $user->studySessions()
+            ->where('status', 'completed')
+            ->whereDate('session_date', '>=', $monthStart->toDateString())
+            ->count();
+        $chapterProgress = $user->subjects()
+            ->with(['chapters' => fn ($query) => $query->orderBy('position')->orderBy('id')])
+            ->orderBy('name')
+            ->get()
+            ->flatMap(fn ($subject) => $subject->chapters->map(fn ($chapter) => (object) [
+                'title' => $chapter->title,
+                'subject_name' => $subject->name,
+                'percentage' => $chapter->progress_percentage,
+            ]))
+            ->sortByDesc('percentage')
+            ->take(8)
+            ->values();
+
         return view('progress.index', [
             'taskCount' => $taskCount,
             'completedTaskCount' => $completedTaskCount,
@@ -63,6 +85,9 @@ class ProgressPageController extends Controller
             'remainingTaskCount' => $remainingTaskCount,
             'globalPercentage' => $globalPercentage,
             'subjectProgress' => $subjectProgress,
+            'monthStudyHours' => round($monthStudyMinutes / 60, 1),
+            'monthCompletedSessions' => $monthCompletedSessions,
+            'chapterProgress' => $chapterProgress,
         ]);
     }
 }

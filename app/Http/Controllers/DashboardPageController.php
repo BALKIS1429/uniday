@@ -30,6 +30,18 @@ class DashboardPageController extends Controller
             ->orderBy('id')
             ->limit(5)
             ->get();
+        $todayTasks = $user->tasks()
+            ->with('subject')
+            ->whereIn('status', ['pending', 'in_progress'])
+            ->whereDate('due_date', today()->toDateString())
+            ->orderBy('priority')
+            ->orderBy('id')
+            ->limit(5)
+            ->get();
+        $overdueTaskCount = $user->tasks()
+            ->whereIn('status', ['pending', 'in_progress'])
+            ->whereDate('due_date', '<', today()->toDateString())
+            ->count();
 
         $recentTasks = $user->tasks()
             ->with('subject')
@@ -79,6 +91,24 @@ class DashboardPageController extends Controller
             ->orderBy('start_time')
             ->limit(4)
             ->get();
+        $todayStudySessions = $user->studySessions()
+            ->with(['subject:id,name', 'chapter:id,title'])
+            ->whereNull('superseded_at')
+            ->whereNull('postponed_at')
+            ->where('status', 'planned')
+            ->whereDate('session_date', today()->toDateString())
+            ->orderBy('start_time')
+            ->get();
+
+        $monthStart = today()->startOfMonth();
+        $monthCompletedTasks = $user->tasks()
+            ->where('status', 'completed')
+            ->whereDate('updated_at', '>=', $monthStart->toDateString())
+            ->count();
+        $monthStudyMinutes = (int) $user->studySessions()
+            ->where('status', 'completed')
+            ->whereDate('session_date', '>=', $monthStart->toDateString())
+            ->sum('duration_minutes');
         $subjectsWithChapters = $user->subjects()->with('chapters')->get();
         $completedMinutesByChapter = $user->studySessions()
             ->where('status', 'completed')
@@ -107,6 +137,32 @@ class DashboardPageController extends Controller
             ? (int) round($completedRevisionMinutes / $estimatedRevisionMinutes * 100)
             : 0;
 
+        $academicAlerts = collect();
+
+        if ($nextExam !== null) {
+            $academicAlerts->push([
+                'type' => 'exam',
+                'title' => 'Examen à venir',
+                'description' => ($nextExam->subject?->name ?? 'Matière').' · '.$nextExam->exam_date->locale('fr')->isoFormat('DD MMM'),
+            ]);
+        }
+
+        if ($overdueTaskCount > 0) {
+            $academicAlerts->push([
+                'type' => 'overdue',
+                'title' => $overdueTaskCount.' devoir'.($overdueTaskCount > 1 ? 's' : '').' en retard',
+                'description' => 'Consultez vos échéances pour reprendre la priorité.',
+            ]);
+        }
+
+        if ($todayStudySessions->isNotEmpty()) {
+            $academicAlerts->push([
+                'type' => 'study',
+                'title' => $todayStudySessions->count().' séance'.($todayStudySessions->count() > 1 ? 's' : '').' prévue'.($todayStudySessions->count() > 1 ? 's' : '').' aujourd’hui',
+                'description' => 'Votre prochain créneau commence à '.$todayStudySessions->first()->start_time,
+            ]);
+        }
+
         return view('dashboard', [
             'subjectCount' => $subjectCount,
             'taskCount' => $taskCount,
@@ -114,6 +170,7 @@ class DashboardPageController extends Controller
             'pendingTaskCount' => $pendingTaskCount,
             'completionPercentage' => $completionPercentage,
             'upcomingTasks' => $upcomingTasks,
+            'todayTasks' => $todayTasks,
             'recentTasks' => $recentTasks,
             'upcomingExamCount' => $upcomingExamCount,
             'nextExam' => $nextExam,
@@ -124,14 +181,19 @@ class DashboardPageController extends Controller
             'totalStudyHours' => $totalStudyHours,
             'currentStreak' => $currentStreak,
             'upcomingStudySessions' => $upcomingStudySessions,
+            'todayStudySessions' => $todayStudySessions,
             'revisionProgressPercentage' => $revisionProgressPercentage,
+            'overdueTaskCount' => $overdueTaskCount,
+            'monthCompletedTasks' => $monthCompletedTasks,
+            'monthStudyHours' => round($monthStudyMinutes / 60, 1),
+            'academicAlerts' => $academicAlerts,
         ]);
     }
 
     /**
      * Count consecutive days, ending today or yesterday, with a completed session.
      *
-     * @param array<int, string> $completedDates
+     * @param  array<int, string>  $completedDates
      */
     private function calculateCurrentStreak(array $completedDates): int
     {

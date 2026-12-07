@@ -1,11 +1,14 @@
 <?php
 
+use App\Http\Controllers\Auth\NewPasswordController;
+use App\Http\Controllers\Auth\PasswordResetLinkController;
 use App\Http\Controllers\Auth\SessionAuthController;
 use App\Http\Controllers\ChallengesPageController;
 use App\Http\Controllers\DashboardPageController;
 use App\Http\Controllers\FocusPageController;
 use App\Http\Controllers\ProfilePageController;
 use App\Http\Controllers\ProgressPageController;
+use App\Http\Controllers\SearchPageController;
 use App\Http\Controllers\SettingsPageController;
 use App\Http\Controllers\SosExamPageController;
 use App\Http\Controllers\StudyPlannerPageController;
@@ -32,14 +35,14 @@ Route::middleware('guest')->group(function () {
         ->name('register.store');
 
     // Password reset routes
-    Route::get('/forgot-password', [\App\Http\Controllers\Auth\PasswordResetLinkController::class, 'create'])
+    Route::get('/forgot-password', [PasswordResetLinkController::class, 'create'])
         ->name('password.request');
-    Route::post('/forgot-password', [\App\Http\Controllers\Auth\PasswordResetLinkController::class, 'store'])
+    Route::post('/forgot-password', [PasswordResetLinkController::class, 'store'])
         ->middleware('throttle:6,1')
         ->name('password.email');
-    Route::get('/reset-password/{token}', [\App\Http\Controllers\Auth\NewPasswordController::class, 'create'])
+    Route::get('/reset-password/{token}', [NewPasswordController::class, 'create'])
         ->name('password.reset');
-    Route::post('/reset-password', [\App\Http\Controllers\Auth\NewPasswordController::class, 'store'])
+    Route::post('/reset-password', [NewPasswordController::class, 'store'])
         ->middleware('throttle:6,1')
         ->name('password.store');
 });
@@ -91,6 +94,9 @@ Route::post('/profile', [ProfilePageController::class, 'update'])
 Route::get('/settings', [SettingsPageController::class, 'index'])
     ->middleware('auth')
     ->name('settings');
+Route::get('/search', [SearchPageController::class, 'index'])
+    ->middleware('auth')
+    ->name('search');
 
 Route::post('/settings/password', [SettingsPageController::class, 'changePassword'])
     ->middleware('auth')

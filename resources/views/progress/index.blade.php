@@ -50,6 +50,24 @@
             <p class="stat-label">Progression globale</p>
             <p class="stat-value text-accent">{{ $globalPercentage }}%</p>
         </article>
+        <article class="stat-card p-4 text-center">
+            <div class="stat-icon bg-primary-light text-primary mx-auto mb-2">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                </svg>
+            </div>
+            <p class="stat-label">Étude ce mois</p>
+            <p class="stat-value text-primary">{{ $monthStudyHours }} h</p>
+        </article>
+        <article class="stat-card p-4 text-center">
+            <div class="stat-icon bg-success/10 text-success mx-auto mb-2">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                </svg>
+            </div>
+            <p class="stat-label">Séances ce mois</p>
+            <p class="stat-value text-success">{{ $monthCompletedSessions }}</p>
+        </article>
     </div>
 
     <div class="grid lg:grid-cols-2 gap-6">
@@ -158,5 +176,39 @@
             </div>
         </section>
     </div>
+
+    <section class="card mt-6 animate-in">
+        <div class="card-header">
+            <div>
+                <p class="text-xs text-text-muted uppercase tracking-wider mb-1">Révisions</p>
+                <h2 class="section-title">Progression des chapitres</h2>
+            </div>
+        </div>
+        <div class="card-body">
+            @if ($chapterProgress->isEmpty())
+                <div class="empty-state h-40">
+                    <p class="empty-state-title">Aucun chapitre suivi</p>
+                    <p class="empty-state-description">Ajoutez des chapitres à vos matières pour suivre leur progression.</p>
+                </div>
+            @else
+                <div class="grid gap-4 md:grid-cols-2">
+                    @foreach ($chapterProgress as $chapter)
+                        <article class="rounded-2xl border border-border p-4">
+                            <div class="flex items-start justify-between gap-3">
+                                <div class="min-w-0">
+                                    <p class="truncate font-semibold text-text">{{ $chapter->title }}</p>
+                                    <p class="mt-1 text-xs text-text-muted">{{ $chapter->subject_name }}</p>
+                                </div>
+                                <strong class="text-sm text-primary">{{ $chapter->percentage }}%</strong>
+                            </div>
+                            <div class="mt-3 h-2 overflow-hidden rounded-full bg-surface-strong">
+                                <div class="h-full rounded-full bg-primary transition-all" style="width: {{ $chapter->percentage }}%"></div>
+                            </div>
+                        </article>
+                    @endforeach
+                </div>
+            @endif
+        </div>
+    </section>
 </section>
 @endsection

@@ -1662,6 +1662,17 @@ function initializePlannerManager() {
             return sessions.filter((session) => dateValue(session.session_date) === referenceDate.value);
         }
 
+        if (viewMode === 'month') {
+            const monthStart = new Date(reference.getFullYear(), reference.getMonth(), 1);
+            const monthEnd = new Date(reference.getFullYear(), reference.getMonth() + 1, 1);
+
+            return sessions.filter((session) => {
+                const sessionDate = new Date(`${dateValue(session.session_date)}T00:00:00`);
+
+                return sessionDate >= monthStart && sessionDate < monthEnd;
+            });
+        }
+
         const weekStart = new Date(reference);
         weekStart.setDate(reference.getDate() - ((reference.getDay() + 6) % 7));
         const weekEnd = new Date(weekStart);
