@@ -6,23 +6,24 @@
     <!-- Guest Landing Page -->
     <div class="min-h-screen flex flex-col">
         <!-- Navigation Bar (minimal) -->
-        <header class="fixed top-0 left-0 right-0 z-50 bg-white/80 backdrop-blur-sm border-b border-border">
+        <header class="landing-nav">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div class="flex items-center justify-between h-16">
-                    <a href="/" class="flex items-center gap-2" aria-label="UniDay Accueil">
-                        <div class="w-9 h-9 rounded-xl bg-primary flex items-center justify-center shadow-lg shadow-primary/25">
+                    <a href="/" class="flex items-center gap-2.5" aria-label="UniDay Accueil">
+                        <div class="w-9 h-9 rounded-xl bg-primary flex items-center justify-center shadow-glow">
                             <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
                             </svg>
                         </div>
-                        <span class="text-xl font-bold text-text">UniDay</span>
+                        <span class="text-xl font-bold tracking-tight text-text">UniDay</span>
                     </a>
-                    <div class="hidden md:flex items-center gap-4">
-                        <a href="#features" class="text-sm font-medium text-text-secondary hover:text-text transition-colors">Fonctionnalités</a>
-                        <a href="#how-it-works" class="text-sm font-medium text-text-secondary hover:text-text transition-colors">Comment ça marche</a>
-                        <a href="{{ route('login') }}" class="px-4 py-2 text-sm font-medium text-text-secondary hover:text-text transition-colors">Connexion</a>
+                    <div class="hidden md:flex items-center gap-6">
+                        <a href="#features" class="text-sm font-semibold text-text-secondary hover:text-text transition-colors">Fonctionnalités</a>
+                        <a href="#how-it-works" class="text-sm font-semibold text-text-secondary hover:text-text transition-colors">Comment ça marche</a>
+                        <a href="{{ route('login') }}" class="text-sm font-semibold text-text-secondary hover:text-text transition-colors">Connexion</a>
                         <a href="{{ route('register') }}" class="btn-primary btn-sm">Commencer gratuitement</a>
                     </div>
+                    <a href="{{ route('register') }}" class="btn-primary btn-sm md:hidden">S'inscrire</a>
                 </div>
             </div>
         </header>
@@ -30,7 +31,9 @@
         <!-- Hero Section -->
         <main class="flex-1 flex flex-col">
             <section class="relative pt-32 pb-20 sm:pt-48 sm:pb-28 px-4 sm:px-6 lg:px-8 overflow-hidden">
-                <div class="max-w-7xl mx-auto">
+                <div class="hero-glow -top-10 left-1/4 h-96 w-96 opacity-70" aria-hidden="true"></div>
+                <div class="hero-glow top-24 right-10 h-72 w-72 opacity-50" aria-hidden="true"></div>
+                <div class="max-w-7xl mx-auto relative">
                     <div class="text-center max-w-4xl mx-auto animate-in">
                         <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary-light text-primary text-sm font-medium mb-6 animate-in stagger-1">
                             <span class="relative flex h-2 w-2">
@@ -41,7 +44,7 @@
                         </div>
 
                         <h1 class="text-4xl sm:text-5xl lg:text-6xl font-bold text-text leading-tight mb-6 animate-in stagger-2">
-                            Organisez vos études, <br class="hidden sm:block"> <span class="text-primary">étape par étape</span>.
+                            Organisez vos études, <br class="hidden sm:block"> <span class="text-gradient">étape par étape</span>.
                         </h1>
 
                         <p class="text-lg sm:text-xl text-text-secondary max-w-2xl mx-auto mb-10 animate-in stagger-3">
@@ -172,14 +175,14 @@
             <section id="features" class="py-20 sm:py-28 px-4 sm:px-6 lg:px-8">
                 <div class="max-w-7xl mx-auto">
                     <div class="text-center max-w-3xl mx-auto mb-16 animate-in">
-                        <p class="text-sm font-medium text-primary uppercase tracking-wider mb-3">Fonctionnalités</p>
+                        <p class="eyebrow mb-3">Fonctionnalités</p>
                         <h2 class="text-3xl sm:text-4xl font-bold text-text mb-4">Tout ce qu'il vous faut pour réussir</h2>
                         <p class="text-lg text-text-secondary">Des outils pensés par des étudiants, pour des étudiants.</p>
                     </div>
 
                     <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
                         <!-- Feature 1 -->
-                        <article class="card p-6 hover:shadow-lg transition-shadow duration-300 animate-in stagger-1">
+                        <article class="card p-6 transition duration-300 hover:-translate-y-1 hover:shadow-card-hover animate-in stagger-1">
                             <div class="w-12 h-12 rounded-xl bg-primary-light text-primary flex items-center justify-center mb-4">
                                 <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
@@ -190,7 +193,7 @@
                         </article>
 
                         <!-- Feature 2 -->
-                        <article class="card p-6 hover:shadow-lg transition-shadow duration-300 animate-in stagger-2">
+                        <article class="card p-6 transition duration-300 hover:-translate-y-1 hover:shadow-card-hover animate-in stagger-2">
                             <div class="w-12 h-12 rounded-xl bg-yellow-50 text-warning flex items-center justify-center mb-4">
                                 <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
@@ -201,7 +204,7 @@
                         </article>
 
                         <!-- Feature 3 -->
-                        <article class="card p-6 hover:shadow-lg transition-shadow duration-300 animate-in stagger-3">
+                        <article class="card p-6 transition duration-300 hover:-translate-y-1 hover:shadow-card-hover animate-in stagger-3">
                             <div class="w-12 h-12 rounded-xl bg-cyan-50 text-accent flex items-center justify-center mb-4">
                                 <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
@@ -212,7 +215,7 @@
                         </article>
 
                         <!-- Feature 4 -->
-                        <article class="card p-6 hover:shadow-lg transition-shadow duration-300 animate-in stagger-4">
+                        <article class="card p-6 transition duration-300 hover:-translate-y-1 hover:shadow-card-hover animate-in stagger-4">
                             <div class="w-12 h-12 rounded-xl bg-red-50 text-danger flex items-center justify-center mb-4">
                                 <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
@@ -223,7 +226,7 @@
                         </article>
 
                         <!-- Feature 5 -->
-                        <article class="card p-6 hover:shadow-lg transition-shadow duration-300 animate-in stagger-5">
+                        <article class="card p-6 transition duration-300 hover:-translate-y-1 hover:shadow-card-hover animate-in stagger-5">
                             <div class="w-12 h-12 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center mb-4">
                                 <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -234,7 +237,7 @@
                         </article>
 
                         <!-- Feature 6 -->
-                        <article class="card p-6 hover:shadow-lg transition-shadow duration-300 animate-in stagger-6">
+                        <article class="card p-6 transition duration-300 hover:-translate-y-1 hover:shadow-card-hover animate-in stagger-6">
                             <div class="w-12 h-12 rounded-xl bg-pink-50 text-secondary flex items-center justify-center mb-4">
                                 <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
@@ -251,7 +254,7 @@
             <section id="how-it-works" class="py-20 sm:py-28 px-4 sm:px-6 lg:px-8 bg-surface">
                 <div class="max-w-7xl mx-auto">
                     <div class="text-center max-w-3xl mx-auto mb-16 animate-in">
-                        <p class="text-sm font-medium text-primary uppercase tracking-wider mb-3">Comment ça marche</p>
+                        <p class="eyebrow mb-3">Comment ça marche</p>
                         <h2 class="text-3xl sm:text-4xl font-bold text-text mb-4">Prêt en 3 minutes</h2>
                         <p class="text-lg text-text-secondary">Aucune configuration complexe. Inscrivez-vous, ajoutez vos matières, commencez à organiser.</p>
                     </div>
@@ -260,7 +263,7 @@
                         <!-- Step 1 -->
                         <div class="relative text-center animate-in stagger-1">
                             <div class="absolute left-1/2 top-10 -translate-x-1/2 w-px h-[calc(100%-20px)] bg-border" aria-hidden="true" style="z-index: -1;"></div>
-                            <div class="w-20 h-20 rounded-2xl bg-primary flex items-center justify-center mx-auto mb-6 shadow-lg shadow-primary/25">
+                            <div class="w-20 h-20 rounded-2xl bg-primary flex items-center justify-center mx-auto mb-6 shadow-glow">
                                 <span class="text-2xl font-bold text-white">1</span>
                             </div>
                             <h3 class="text-lg font-semibold text-text mb-2">Créez votre compte</h3>
@@ -270,7 +273,7 @@
                         <!-- Step 2 -->
                         <div class="relative text-center animate-in stagger-2">
                             <div class="absolute left-1/2 top-10 -translate-x-1/2 w-px h-[calc(100%-20px)] bg-border" aria-hidden="true" style="z-index: -1;"></div>
-                            <div class="w-20 h-20 rounded-2xl bg-primary flex items-center justify-center mx-auto mb-6 shadow-lg shadow-primary/25">
+                            <div class="w-20 h-20 rounded-2xl bg-primary flex items-center justify-center mx-auto mb-6 shadow-glow">
                                 <span class="text-2xl font-bold text-white">2</span>
                             </div>
                             <h3 class="text-lg font-semibold text-text mb-2">Ajoutez vos matières</h3>
@@ -279,7 +282,7 @@
 
                         <!-- Step 3 -->
                         <div class="relative text-center animate-in stagger-3">
-                            <div class="w-20 h-20 rounded-2xl bg-primary flex items-center justify-center mx-auto mb-6 shadow-lg shadow-primary/25">
+                            <div class="w-20 h-20 rounded-2xl bg-primary flex items-center justify-center mx-auto mb-6 shadow-glow">
                                 <span class="text-2xl font-bold text-white">3</span>
                             </div>
                             <h3 class="text-lg font-semibold text-text mb-2">Organisez & réussissez</h3>
@@ -298,14 +301,14 @@
 
                         <div class="relative z-10">
                             <h2 class="text-3xl sm:text-4xl font-bold text-white mb-4">Prêt à organiser vos études ?</h2>
-                            <p class="text-primary-light text-lg mb-8 max-w-2xl mx-auto">Rejoignez des milliers d'étudiants qui ont déjà simplifié leur vie universitaire avec UniDay.</p>
+                            <p class="text-white/80 text-lg mb-8 max-w-2xl mx-auto">Rejoignez des milliers d'étudiants qui ont déjà simplifié leur vie universitaire avec UniDay.</p>
                             <a href="{{ route('register') }}" class="btn-lg bg-white text-primary hover:bg-slate-100 px-8 py-3.5 shadow-lg shadow-black/10">
                                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z" />
                                 </svg>
                                 Commencer gratuitement
                             </a>
-                            <p class="mt-4 text-primary-light text-sm">Aucune carte bancaire requise • Inscription en 30 secondes</p>
+                            <p class="mt-4 text-sm text-white/70">Aucune carte bancaire requise • Inscription en 30 secondes</p>
                         </div>
                     </div>
                 </div>

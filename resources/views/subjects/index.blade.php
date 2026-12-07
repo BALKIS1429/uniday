@@ -13,7 +13,7 @@
     <!-- Header -->
     <div class="page-header">
         <div>
-            <p class="text-sm font-medium text-primary uppercase tracking-wider mb-1">Votre espace étudiant</p>
+            <p class="eyebrow mb-1">Votre espace étudiant</p>
             <h1 class="page-title">Vos matières</h1>
             <p class="page-subtitle mt-1">Gardez vos cours importants réunis au même endroit.</p>
         </div>
@@ -60,7 +60,7 @@
             <form id="subjectForm" novalidate>
                 <div class="modal-header">
                     <div>
-                        <p class="text-sm font-medium text-primary uppercase tracking-wider">Votre espace étudiant</p>
+                        <p class="eyebrow">Votre espace étudiant</p>
                         <h2 class="modal-title text-lg font-semibold text-text" id="subjectModalTitle">Ajouter une matière</h2>
                     </div>
                     <button type="button" class="btn-ghost btn-icon p-2" data-bs-dismiss="modal" aria-label="Fermer">
@@ -146,7 +146,7 @@
     <section class="chapter-manager mt-10" data-chapter-manager>
         <div class="section-header">
             <div>
-                <p class="text-sm font-medium text-primary uppercase tracking-wider mb-1">Révisions</p>
+                <p class="eyebrow mb-1">Révisions</p>
                 <h2 class="section-title">Chapitres</h2>
                 <p class="page-subtitle mt-1">Suivez votre progression et le temps estimé pour chaque chapitre.</p>
             </div>
@@ -191,7 +191,7 @@
             <form id="chapterForm" novalidate>
                 <div class="modal-header">
                     <div>
-                        <p class="text-sm font-medium text-primary uppercase tracking-wider">Révisions</p>
+                        <p class="eyebrow">Révisions</p>
                         <h2 class="modal-title text-lg font-semibold text-text" id="chapterModalTitle">Ajouter un chapitre</h2>
                     </div>
                     <button type="button" class="btn-ghost btn-icon p-2" data-bs-dismiss="modal" aria-label="Fermer">

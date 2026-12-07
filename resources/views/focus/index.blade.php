@@ -6,7 +6,7 @@
 <section class="focus-page" data-focus-timer>
     <header class="page-header">
         <div>
-            <p class="text-sm font-medium text-primary uppercase tracking-wider mb-1">Concentration</p>
+            <p class="eyebrow mb-1">Concentration</p>
             <h1 class="page-title">Focus Mode</h1>
             <p class="page-subtitle mt-1">Travaillez par cycles courts puis accordez-vous une pause.</p>
         </div>

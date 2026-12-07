@@ -92,6 +92,55 @@ class StudyPlannerPageControllerTest extends TestCase
         ]);
     }
 
+    public function test_manual_creation_with_a_start_time_persists_the_session(): void
+    {
+        $user = User::factory()->create();
+        Sanctum::actingAs($user);
+
+        $payload = [
+            'title' => 'Séance manuelle avec heure',
+            'subject_id' => null,
+            'chapter_id' => null,
+            'exam_id' => null,
+            'session_date' => '2026-12-05',
+            'start_time' => '18:30',
+            'duration_minutes' => 60,
+            'status' => 'planned',
+            'notes' => null,
+        ];
+
+        $this->postJson('/api/study-sessions', $payload)
+            ->assertCreated()
+            ->assertJsonPath('data.title', 'Séance manuelle avec heure')
+            ->assertJsonPath('data.start_time', '18:30')
+            ->assertJsonPath('data.origin', 'manual');
+
+        $this->assertDatabaseHas('study_sessions', [
+            'user_id' => $user->id,
+            'title' => 'Séance manuelle avec heure',
+            'start_time' => '18:30',
+            'status' => 'planned',
+        ]);
+
+        $this->getJson('/api/study-sessions')
+            ->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.start_time', '18:30');
+    }
+
+    public function test_manual_creation_requires_a_start_time(): void
+    {
+        $user = User::factory()->create();
+        Sanctum::actingAs($user);
+
+        $this->postJson('/api/study-sessions', [
+            'title' => 'Séance sans heure',
+            'session_date' => '2026-12-05',
+            'duration_minutes' => 60,
+        ])->assertUnprocessable()
+            ->assertJsonValidationErrors(['start_time']);
+    }
+
     public function test_user_can_delete_an_uncompleted_study_session(): void
     {
         $user = User::factory()->create();

@@ -6,7 +6,7 @@
 <section class="profile-page">
     <header class="page-header">
         <div>
-            <p class="text-sm font-medium text-primary uppercase tracking-wider mb-1">Mon profil</p>
+            <p class="eyebrow mb-1">Mon profil</p>
             <h1 class="page-title">Informations personnelles</h1>
             <p class="page-subtitle mt-1">Gérez vos informations de compte UniDay.</p>
         </div>

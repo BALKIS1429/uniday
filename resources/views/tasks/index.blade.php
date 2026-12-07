@@ -13,7 +13,7 @@
     <!-- Header -->
     <div class="page-header">
         <div>
-            <p class="text-sm font-medium text-primary uppercase tracking-wider mb-1">Votre espace étudiant</p>
+            <p class="eyebrow mb-1">Votre espace étudiant</p>
             <h1 class="page-title">Vos devoirs</h1>
             <p class="page-subtitle mt-1">Suivez vos prochaines échéances et l'avancement de votre travail.</p>
         </div>
@@ -110,7 +110,7 @@
             <form id="taskForm" novalidate>
                 <div class="modal-header">
                     <div>
-                        <p class="text-sm font-medium text-primary uppercase tracking-wider">Votre espace étudiant</p>
+                        <p class="eyebrow">Votre espace étudiant</p>
                         <h2 class="modal-title text-lg font-semibold text-text" id="taskModalTitle">Ajouter un devoir</h2>
                     </div>
                     <button type="button" class="btn-ghost btn-icon p-2" data-bs-dismiss="modal" aria-label="Fermer">

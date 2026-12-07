@@ -6,7 +6,7 @@
 <section class="challenges-page">
     <header class="page-header">
         <div>
-            <p class="text-sm font-medium text-primary uppercase tracking-wider mb-1">Motivation</p>
+            <p class="eyebrow mb-1">Motivation</p>
             <h1 class="page-title">Défis & Récompenses</h1>
             <p class="page-subtitle mt-1">Progressez dans vos études et débloquez vos récompenses.</p>
         </div>
@@ -23,7 +23,7 @@
             @endphp
             <article class="card p-6 {{ $completed ? 'ring-2 ring-success' : '' }} animate-in">
                 <div class="flex items-start gap-4">
-                    <div class="stat-icon bg-{{ $completed ? 'green-50' : 'primary-light' }} {{ $completed ? 'text-success' : 'text-primary' }} shrink-0">
+                    <div class="stat-icon shrink-0 {{ $completed ? 'bg-success/10 text-success' : 'bg-primary-light text-primary' }}">
                         <span class="text-3xl" aria-hidden="true">{{ $challenge['icon'] }}</span>
                     </div>
                     <div class="flex-1 min-w-0">

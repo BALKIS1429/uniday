@@ -6,7 +6,7 @@
 <section class="settings-page">
     <header class="page-header">
         <div>
-            <p class="text-sm font-medium text-primary uppercase tracking-wider mb-1">Configuration</p>
+            <p class="eyebrow mb-1">Configuration</p>
             <h1 class="page-title">Paramètres</h1>
             <p class="page-subtitle mt-1">Personnalisez votre expérience et sécurisez votre compte UniDay.</p>
         </div>

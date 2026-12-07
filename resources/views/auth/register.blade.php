@@ -20,7 +20,7 @@
         <!-- Card -->
         <div class="card p-8 sm:p-10">
             <div class="text-center mb-8">
-                <p class="text-sm font-medium text-primary uppercase tracking-wider mb-2">Créer votre compte</p>
+                <p class="eyebrow mb-2">Créer votre compte</p>
                 <h1 class="text-2xl sm:text-3xl font-bold text-text">S'inscrire</h1>
                 <p class="text-text-muted mt-2">Rejoignez UniDay et organisez vos études dès aujourd'hui.</p>
             </div>

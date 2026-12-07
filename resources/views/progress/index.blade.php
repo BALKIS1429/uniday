@@ -6,7 +6,7 @@
 <section class="progress-page">
     <header class="page-header">
         <div>
-            <p class="text-sm font-medium text-primary uppercase tracking-wider mb-1">Suivi académique</p>
+            <p class="eyebrow mb-1">Suivi académique</p>
             <h1 class="page-title">Progression</h1>
             <p class="page-subtitle mt-1">Visualisez votre avancement global et par matière.</p>
         </div>

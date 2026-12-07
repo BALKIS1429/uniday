@@ -190,18 +190,18 @@ function initializeSubjectManager() {
 
     function clearFeedback() {
         feedback.textContent = '';
-        feedback.className = 'alert d-none';
+        feedback.className = 'alert hidden';
     }
 
     function clearValidationErrors() {
         subjectForm.querySelectorAll('[data-error-for]').forEach((errorElement) => {
             errorElement.textContent = '';
             errorElement.hidden = true;
-            errorElement.classList.remove('d-block');
+            errorElement.classList.add('hidden');
         });
 
-        subjectForm.querySelectorAll('.is-invalid').forEach((field) => {
-            field.classList.remove('is-invalid');
+        subjectForm.querySelectorAll('.input-error').forEach((field) => {
+            field.classList.remove('input-error');
         });
     }
 
@@ -214,10 +214,10 @@ function initializeSubjectManager() {
                 return;
             }
 
-            field.classList.add('is-invalid');
+            field.classList.add('input-error');
             errorElement.textContent = messages[0];
             errorElement.hidden = false;
-            errorElement.classList.add('d-block');
+            errorElement.classList.remove('hidden');
         });
     }
 
@@ -311,14 +311,14 @@ function initializeSubjectManager() {
         actions.className = 'subject-card-actions';
 
         const editButton = document.createElement('button');
-        editButton.className = 'btn btn-sm btn-outline-primary';
+        editButton.className = 'btn-sm btn-outline-primary';
         editButton.type = 'button';
         editButton.dataset.action = 'edit';
         editButton.dataset.subjectId = String(subject.id);
         editButton.textContent = 'Modifier';
 
         const deleteButton = document.createElement('button');
-        deleteButton.className = 'btn btn-sm btn-outline-danger';
+        deleteButton.className = 'btn-sm btn-outline-danger';
         deleteButton.type = 'button';
         deleteButton.dataset.action = 'delete';
         deleteButton.dataset.subjectId = String(subject.id);
@@ -597,13 +597,13 @@ function initializeChapterManager() {
             actions.className = 'chapter-row-actions';
             const editButton = document.createElement('button');
             editButton.type = 'button';
-            editButton.className = 'btn btn-sm btn-outline-primary';
+            editButton.className = 'btn-sm btn-outline-primary';
             editButton.dataset.chapterAction = 'edit';
             editButton.dataset.chapterId = String(chapter.id);
             editButton.textContent = 'Modifier';
             const deleteButton = document.createElement('button');
             deleteButton.type = 'button';
-            deleteButton.className = 'btn btn-sm btn-outline-danger';
+            deleteButton.className = 'btn-sm btn-outline-danger';
             deleteButton.dataset.chapterAction = 'delete';
             deleteButton.dataset.chapterId = String(chapter.id);
             deleteButton.textContent = 'Supprimer';
@@ -822,13 +822,13 @@ function initializeExamManager() {
             actions.className = 'sos-exam-actions';
             const editButton = document.createElement('button');
             editButton.type = 'button';
-            editButton.className = 'btn btn-sm btn-outline-primary';
+            editButton.className = 'btn-sm btn-outline-primary';
             editButton.dataset.examAction = 'edit';
             editButton.dataset.examId = String(exam.id);
             editButton.textContent = 'Modifier';
             const deleteButton = document.createElement('button');
             deleteButton.type = 'button';
-            deleteButton.className = 'btn btn-sm btn-outline-danger';
+            deleteButton.className = 'btn-sm btn-outline-danger';
             deleteButton.dataset.examAction = 'delete';
             deleteButton.dataset.examId = String(exam.id);
             deleteButton.textContent = 'Supprimer';
@@ -1017,18 +1017,18 @@ function initializeTaskManager() {
 
     function clearFeedback() {
         feedback.textContent = '';
-        feedback.className = 'alert d-none';
+        feedback.className = 'alert hidden';
     }
 
     function clearValidationErrors() {
         taskForm.querySelectorAll('[data-error-for]').forEach((errorElement) => {
             errorElement.textContent = '';
             errorElement.hidden = true;
-            errorElement.classList.remove('d-block');
+            errorElement.classList.add('hidden');
         });
 
-        taskForm.querySelectorAll('.is-invalid').forEach((field) => {
-            field.classList.remove('is-invalid');
+        taskForm.querySelectorAll('.input-error').forEach((field) => {
+            field.classList.remove('input-error');
         });
     }
 
@@ -1041,10 +1041,10 @@ function initializeTaskManager() {
                 return;
             }
 
-            field.classList.add('is-invalid');
+            field.classList.add('input-error');
             errorElement.textContent = messages[0];
             errorElement.hidden = false;
-            errorElement.classList.add('d-block');
+            errorElement.classList.remove('hidden');
         });
     }
 
@@ -1159,14 +1159,14 @@ function initializeTaskManager() {
         actions.className = 'task-card-actions';
 
         const editButton = document.createElement('button');
-        editButton.className = 'btn btn-sm btn-outline-primary';
+        editButton.className = 'btn-sm btn-outline-primary';
         editButton.type = 'button';
         editButton.dataset.action = 'edit';
         editButton.dataset.taskId = String(task.id);
         editButton.textContent = 'Modifier';
 
         const deleteButton = document.createElement('button');
-        deleteButton.className = 'btn btn-sm btn-outline-danger';
+        deleteButton.className = 'btn-sm btn-outline-danger';
         deleteButton.type = 'button';
         deleteButton.dataset.action = 'delete';
         deleteButton.dataset.taskId = String(task.id);
@@ -1501,6 +1501,56 @@ function initializePlannerManager() {
         availabilityFeedback.className = `alert alert-${variant} mt-3`;
     }
 
+    function clearValidationErrors() {
+        form.querySelectorAll('[data-error-for]').forEach((errorElement) => {
+            errorElement.textContent = '';
+            errorElement.hidden = true;
+            errorElement.classList.add('hidden');
+        });
+
+        form.querySelectorAll('.input-error').forEach((field) => {
+            field.classList.remove('input-error');
+        });
+    }
+
+    function showValidationErrors(errors) {
+        Object.entries(errors).forEach(([fieldName, messages]) => {
+            const field = form.elements.namedItem(fieldName);
+            const errorElement = form.querySelector(`[data-error-for="${fieldName}"]`);
+            const message = Array.isArray(messages) ? messages[0] : messages;
+
+            if (!field || !errorElement || !message) {
+                return;
+            }
+
+            field.classList.add('input-error');
+            errorElement.textContent = message;
+            errorElement.hidden = false;
+            errorElement.classList.remove('hidden');
+        });
+    }
+
+    function sessionFormValue(name) {
+        const control = form.elements.namedItem(name);
+
+        return control && 'value' in control ? String(control.value) : '';
+    }
+
+    function handleSessionRequestError(error) {
+        if (error instanceof ApiRequestError && error.status === 401) {
+            window.location.assign(loginUrl);
+            return;
+        }
+
+        if (error instanceof ApiRequestError && Object.keys(error.validationErrors).length > 0) {
+            showValidationErrors(error.validationErrors);
+            showFeedback('Vérifiez les champs signalés puis réessayez.', 'danger');
+            return;
+        }
+
+        showFeedback(error.message || 'La séance n’a pas pu être enregistrée.', 'danger');
+    }
+
     function localDateValue(value = new Date()) {
         const dateValue = new Date(value);
         const year = dateValue.getFullYear();
@@ -1523,6 +1573,7 @@ function initializePlannerManager() {
         sessionId.value = '';
         duration.value = '60';
         editingSession = null;
+        clearValidationErrors();
         renderChapterOptions();
     }
 
@@ -1678,12 +1729,12 @@ function initializePlannerManager() {
             if (session.status === 'planned') {
                 const completeButton = document.createElement('button');
                 completeButton.type = 'button';
-                completeButton.className = 'btn btn-sm btn-outline-success';
+                completeButton.className = 'btn-sm btn-outline-success';
                 completeButton.dataset.completeSession = String(session.id);
                 completeButton.textContent = 'Terminer';
                 const postponeButton = document.createElement('button');
                 postponeButton.type = 'button';
-                postponeButton.className = 'btn btn-sm btn-outline-secondary';
+                postponeButton.className = 'btn-sm btn-outline-secondary';
                 postponeButton.dataset.postponeSession = String(session.id);
                 postponeButton.textContent = 'Reporter';
                 actions.append(completeButton, postponeButton);
@@ -1691,12 +1742,12 @@ function initializePlannerManager() {
             if (session.status !== 'completed') {
                 const editButton = document.createElement('button');
                 editButton.type = 'button';
-                editButton.className = 'btn btn-sm btn-outline-primary';
+                editButton.className = 'btn-sm btn-outline-primary';
                 editButton.dataset.editSession = String(session.id);
                 editButton.textContent = 'Modifier';
                 const deleteButton = document.createElement('button');
                 deleteButton.type = 'button';
-                deleteButton.className = 'btn btn-sm btn-outline-danger';
+                deleteButton.className = 'btn-sm btn-outline-danger';
                 deleteButton.dataset.deleteSession = String(session.id);
                 deleteButton.textContent = 'Supprimer';
                 actions.append(editButton, deleteButton);
@@ -1705,9 +1756,11 @@ function initializePlannerManager() {
             list.append(card);
         });
 
-        plannedCount.textContent = String(sessions.filter((item) => item.status === 'planned').length);
+        const plannedSessions = sessions.filter((item) => item.status === 'planned');
+
+        plannedCount.textContent = String(plannedSessions.length);
         completedCount.textContent = String(sessions.filter((item) => item.status === 'completed').length);
-        plannedMinutes.textContent = `${sessions.reduce((total, item) => total + Number(item.duration_minutes || 0), 0)} min`;
+        plannedMinutes.textContent = `${plannedSessions.reduce((total, item) => total + Number(item.duration_minutes || 0), 0)} min`;
     }
 
     async function loadSessions() {
@@ -1743,13 +1796,13 @@ function initializePlannerManager() {
             actions.className = 'availability-actions';
             const editButton = document.createElement('button');
             editButton.type = 'button';
-            editButton.className = 'btn btn-sm btn-outline-primary';
+            editButton.className = 'btn-sm btn-outline-primary';
             editButton.dataset.availabilityAction = 'edit';
             editButton.dataset.availabilityId = String(item.id);
             editButton.textContent = 'Modifier';
             const deleteButton = document.createElement('button');
             deleteButton.type = 'button';
-            deleteButton.className = 'btn btn-sm btn-outline-danger';
+            deleteButton.className = 'btn-sm btn-outline-danger';
             deleteButton.dataset.availabilityAction = 'delete';
             deleteButton.dataset.availabilityId = String(item.id);
             deleteButton.textContent = 'Supprimer';
@@ -1782,7 +1835,7 @@ function initializePlannerManager() {
         availabilityEnd.value = '12:00';
         saveAvailabilityButton.textContent = 'Ajouter';
         availabilityFeedback.textContent = '';
-        availabilityFeedback.className = 'alert d-none mt-3';
+        availabilityFeedback.className = 'alert mt-3 hidden';
     }
 
     function openAvailabilityModal() {
@@ -1925,6 +1978,20 @@ function initializePlannerManager() {
                 summary.push(`${reused} séance(s) réutilisée(s).`);
             }
 
+            if (generated === 0 && reused === 0) {
+                const reason = warnings.length > 0
+                    ? warnings.join(' ')
+                    : 'Vérifiez vos matières, chapitres, examens et disponibilités.';
+
+                showFeedback(
+                    [result?.message || 'Aucune séance n’a été générée.', reason]
+                        .filter(Boolean)
+                        .join(' '),
+                    'warning',
+                );
+                return;
+            }
+
             showFeedback(
                 [result?.message, ...summary, ...warnings].filter(Boolean).join(' '),
                 warnings.length > 0 ? 'warning' : 'success',
@@ -1951,6 +2018,7 @@ function initializePlannerManager() {
 
     form.addEventListener('submit', async (event) => {
         event.preventDefault();
+        clearValidationErrors();
         const id = sessionId.value;
         const selectedSubjectId = subject.value;
         const linkedExamId = editingSession?.exam
@@ -1963,11 +2031,35 @@ function initializePlannerManager() {
             chapter_id: chapter.value || null,
             exam_id: linkedExamId,
             session_date: date.value,
-            start_time: time.value,
+            start_time: sessionFormValue('start_time').trim(),
             duration_minutes: Number(duration.value),
             status: status.value,
             notes: notes.value || null,
         };
+
+        const clientErrors = {};
+
+        if (payload.title.trim() === '') {
+            clientErrors.title = ['Le titre est obligatoire.'];
+        }
+
+        if (payload.session_date === '') {
+            clientErrors.session_date = ['La date est obligatoire.'];
+        }
+
+        if (payload.start_time === '') {
+            clientErrors.start_time = ['L’heure de début est obligatoire.'];
+        }
+
+        if (!Number.isFinite(payload.duration_minutes) || payload.duration_minutes < 15 || payload.duration_minutes > 480) {
+            clientErrors.duration_minutes = ['La durée doit être comprise entre 15 et 480 minutes.'];
+        }
+
+        if (Object.keys(clientErrors).length > 0) {
+            showValidationErrors(clientErrors);
+            showFeedback('Vérifiez les champs signalés puis réessayez.', 'danger');
+            return;
+        }
 
         saveButton.disabled = true;
 
@@ -1980,7 +2072,7 @@ function initializePlannerManager() {
             await loadSessions();
             showFeedback(id ? 'La séance a été modifiée.' : 'La séance a été ajoutée.');
         } catch (error) {
-            showFeedback(error.message || 'La séance n’a pas pu être enregistrée.', 'danger');
+            handleSessionRequestError(error);
         } finally {
             saveButton.disabled = false;
         }

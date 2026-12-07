@@ -16,7 +16,7 @@
     <!-- Header -->
     <div class="page-header">
         <div>
-            <p class="text-sm font-medium text-primary uppercase tracking-wider mb-1">Votre organisation</p>
+            <p class="eyebrow mb-1">Votre organisation</p>
             <h1 class="page-title">Smart Study Planner</h1>
             <p class="page-subtitle mt-1">Planifiez vos séances d'étude selon vos matières.</p>
         </div>
@@ -57,7 +57,7 @@
         <div class="card-header">
             <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
                 <div>
-                    <p class="text-sm font-medium text-primary uppercase tracking-wider mb-1">Sessions</p>
+                    <p class="eyebrow mb-1">Sessions</p>
                     <h2 class="section-title">Votre planning</h2>
                 </div>
                 <div class="flex flex-wrap items-center gap-3 w-full sm:w-auto">
@@ -101,7 +101,7 @@
             <form id="sessionForm" novalidate>
                 <div class="modal-header">
                     <div>
-                        <p class="text-sm font-medium text-primary uppercase tracking-wider">Votre planning</p>
+                        <p class="eyebrow">Votre planning</p>
                         <h2 class="modal-title text-lg font-semibold text-text" id="sessionModalTitle">Ajouter une séance</h2>
                     </div>
                     <button type="button" class="btn-ghost btn-icon p-2" data-bs-dismiss="modal" aria-label="Fermer">
@@ -116,35 +116,41 @@
 
                     <div>
                         <label for="sessionTitle" class="label">Titre <span class="text-danger" aria-hidden="true">*</span></label>
-                        <input class="input" id="sessionTitle" name="title" required maxlength="255">
+                        <input class="input" id="sessionTitle" name="title" required maxlength="255" aria-describedby="sessionTitleError">
+                        <div class="invalid-feedback mt-1.5 text-sm text-danger hidden" id="sessionTitleError" data-error-for="title"></div>
                     </div>
 
                     <div>
                         <label for="sessionSubject" class="label">Matière</label>
-                        <select class="input" id="sessionSubject" name="subject_id">
+                        <select class="input" id="sessionSubject" name="subject_id" aria-describedby="sessionSubjectError">
                             <option value="">Aucune matière</option>
                         </select>
+                        <div class="invalid-feedback mt-1.5 text-sm text-danger hidden" id="sessionSubjectError" data-error-for="subject_id"></div>
                     </div>
 
                     <div>
                         <label for="sessionChapter" class="label">Chapitre <span class="text-text-muted">(facultatif)</span></label>
-                        <select class="input" id="sessionChapter" name="chapter_id">
+                        <select class="input" id="sessionChapter" name="chapter_id" aria-describedby="sessionChapterError">
                             <option value="">Aucun chapitre</option>
                         </select>
+                        <div class="invalid-feedback mt-1.5 text-sm text-danger hidden" id="sessionChapterError" data-error-for="chapter_id"></div>
                     </div>
 
                     <div class="grid sm:grid-cols-2 gap-4">
                         <div>
                             <label for="sessionDate" class="label">Date <span class="text-danger" aria-hidden="true">*</span></label>
-                            <input class="input" id="sessionDate" name="session_date" type="date" required>
+                            <input class="input" id="sessionDate" name="session_date" type="date" required aria-describedby="sessionDateError">
+                            <div class="invalid-feedback mt-1.5 text-sm text-danger hidden" id="sessionDateError" data-error-for="session_date"></div>
                         </div>
                         <div>
                             <label for="sessionTime" class="label">Heure <span class="text-danger" aria-hidden="true">*</span></label>
-                            <input class="input" id="sessionTime" name="start_time" type="time" required>
+                            <input class="input" id="sessionTime" name="start_time" type="time" required aria-describedby="sessionTimeError">
+                            <div class="invalid-feedback mt-1.5 text-sm text-danger hidden" id="sessionTimeError" data-error-for="start_time"></div>
                         </div>
                         <div>
                             <label for="sessionDuration" class="label">Durée (minutes) <span class="text-danger" aria-hidden="true">*</span></label>
-                            <input class="input" id="sessionDuration" name="duration_minutes" type="number" min="15" max="480" value="60" required>
+                            <input class="input" id="sessionDuration" name="duration_minutes" type="number" min="15" max="480" value="60" required aria-describedby="sessionDurationError">
+                            <div class="invalid-feedback mt-1.5 text-sm text-danger hidden" id="sessionDurationError" data-error-for="duration_minutes"></div>
                         </div>
                         <div>
                             <label for="sessionStatus" class="label">Statut</label>
@@ -176,7 +182,7 @@
             <form id="availabilityForm" novalidate>
                 <div class="modal-header">
                     <div>
-                        <p class="text-sm font-medium text-primary uppercase tracking-wider">Organisation hebdomadaire</p>
+                        <p class="eyebrow">Organisation hebdomadaire</p>
                         <h2 class="modal-title text-lg font-semibold text-text" id="availabilityModalTitle">Vos disponibilités</h2>
                     </div>
                     <button type="button" class="btn-ghost btn-icon p-2" data-bs-dismiss="modal" aria-label="Fermer">

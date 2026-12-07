@@ -18,6 +18,14 @@ class StudyPlanGenerator
 
     private const int BREAK_MINUTES = 10;
 
+    private const int MIN_SESSION_MINUTES = 15;
+
+    /**
+     * When a subject has no future exam, keep planning it for a limited
+     * horizon instead of excluding it from the whole generation.
+     */
+    private const int DEFAULT_PLANNING_DAYS = 14;
+
     /**
      * Generate the study plan while serializing concurrent requests for the same user.
      *
@@ -89,16 +97,10 @@ class StudyPlanGenerator
                     fn (Exam $candidate): bool => $candidate->exam_date->startOfDay()->greaterThan($today)
                 );
 
-                if ($exam === null) {
-                    if ($subject->chapters->isNotEmpty()) {
-                        $warnings[] = "Aucun examen futur n'est défini pour {$subject->name}.";
-                    }
-
-                    continue;
-                }
-
                 if ($subject->chapters->isEmpty()) {
-                    $warnings[] = "Ajoutez des chapitres à {$subject->name} avant de générer des séances.";
+                    if ($exam !== null) {
+                        $warnings[] = "Ajoutez des chapitres à {$subject->name} avant de générer des séances.";
+                    }
 
                     continue;
                 }
@@ -128,7 +130,7 @@ class StudyPlanGenerator
                     }
 
                     $remainingMinutes = max(
-                        15,
+                        self::MIN_SESSION_MINUTES,
                         (int) (ceil($remainingMinutes / 15) * 15)
                     );
 
@@ -140,7 +142,28 @@ class StudyPlanGenerator
                 }
 
                 if ($chapterWorkloads === []) {
+                    if ($exam !== null) {
+                        $warnings[] = "Tous les chapitres de {$subject->name} sont déjà terminés.";
+                    }
+
                     continue;
+                }
+
+                /*
+                 * A subject without a future exam is still eligible: it is
+                 * planned over a default horizon instead of being skipped.
+                 * Subjects with an exam are planned before that exam.
+                 */
+                $deadline = $exam !== null
+                    ? $exam->exam_date->copy()->subDay()->startOfDay()
+                    : $today->copy()->addDays(self::DEFAULT_PLANNING_DAYS - 1);
+
+                if ($deadline->lessThan($today)) {
+                    continue;
+                }
+
+                if ($exam === null) {
+                    $warnings[] = "Aucun examen futur n'est défini pour {$subject->name}. Les séances seront planifiées sur un horizon de ".self::DEFAULT_PLANNING_DAYS.' jours.';
                 }
 
                 $remainingMinutes = array_sum(
@@ -149,10 +172,9 @@ class StudyPlanGenerator
 
                 $unfinishedChapterCount = count($chapterWorkloads);
 
-                $daysUntilExam = max(
-                    1,
-                    $today->diffInDays($exam->exam_date->startOfDay(), false)
-                );
+                $daysUntilExam = $exam !== null
+                    ? max(1, (int) $today->diffInDays($exam->exam_date->startOfDay(), false))
+                    : self::DEFAULT_PLANNING_DAYS;
 
                 $difficultyMultiplier = match ($subject->difficulty) {
                     'hard' => 1.6,
@@ -160,14 +182,17 @@ class StudyPlanGenerator
                     default => 1.3,
                 };
 
+                $taskDeadline = $exam !== null ? $exam->exam_date : $deadline;
+
                 $taskWeight = $subject->tasks->sum(
-                    fn (Task $task): int => $task->due_date->lessThanOrEqualTo($exam->exam_date)
+                    fn (Task $task): int => $task->due_date !== null
+                        && $task->due_date->lessThanOrEqualTo($taskDeadline)
                         ? match ($task->priority->value) {
                             'high' => 3,
                             'medium' => 2,
                             default => 1,
                         }
-                        : 0
+                    : 0
                 );
 
                 $taskMultiplier = 1 + min(0.5, $taskWeight * 0.05);
@@ -176,10 +201,18 @@ class StudyPlanGenerator
                     $unfinishedChapterCount / max(1, $subject->chapters->count())
                 );
 
+                /*
+                 * Exam subjects are more urgent than subjects without an
+                 * exam. The latter still get planned, but after the former.
+                 */
+                $urgencyMultiplier = $exam !== null
+                    ? 1 + (30 / $daysUntilExam)
+                    : 0.75;
+
                 $priorityScore = round(
                     $remainingMinutes
                         * $difficultyMultiplier
-                        * (1 + (30 / $daysUntilExam))
+                        * $urgencyMultiplier
                         * $chapterMultiplier
                         * $taskMultiplier,
                     2
@@ -188,7 +221,9 @@ class StudyPlanGenerator
                 $priorities[] = [
                     'subject_id' => $subject->id,
                     'subject' => $subject->name,
-                    'exam_date' => $exam->exam_date->toDateString(),
+                    'exam_date' => $exam !== null
+                        ? $exam->exam_date->toDateString()
+                        : $deadline->toDateString(),
                     'score' => $priorityScore,
                 ];
 
@@ -197,6 +232,7 @@ class StudyPlanGenerator
                         'subject' => $subject,
                         'chapter' => $chapterWorkload['chapter'],
                         'exam' => $exam,
+                        'deadline' => $deadline->copy(),
                         'remaining_minutes' => $chapterWorkload['remaining_minutes'],
                         'initial_minutes' => $chapterWorkload['initial_minutes'],
                         'priority_score' => $priorityScore / $unfinishedChapterCount,
@@ -204,17 +240,26 @@ class StudyPlanGenerator
                 }
             }
 
+            if ($subjects->isEmpty()) {
+                $warnings[] = "Ajoutez d'abord des matières et des chapitres avant de générer le planning.";
+            } elseif ($workloads === [] && $warnings === []) {
+                $warnings[] = 'Aucun chapitre restant à planifier.';
+            }
+
             if ($availabilityByWeekday->isEmpty()) {
                 $warnings[] = 'Configurez vos disponibilités hebdomadaires avant de générer le planning.';
             }
 
-            $latestExamDate = collect($workloads)
-                ->map(fn (array $workload): string => $workload['exam']->exam_date->toDateString())
-                ->max();
+            $lastPlanningDate = null;
 
-            $lastPlanningDate = $latestExamDate === null
-                ? null
-                : Carbon::parse($latestExamDate)->subDay()->startOfDay();
+            foreach ($workloads as $workload) {
+                if (
+                    $lastPlanningDate === null
+                    || $workload['deadline']->greaterThan($lastPlanningDate)
+                ) {
+                    $lastPlanningDate = $workload['deadline']->copy();
+                }
+            }
 
             $upcomingSessions = $user->studySessions()
                 ->whereNull('superseded_at')
@@ -239,10 +284,14 @@ class StudyPlanGenerator
 
             $reusableSessionIds = $reusableSessions->modelKeys();
 
+            /*
+             * Every existing upcoming session that is not going to be reused
+             * blocks its slot. This includes manual and completed sessions, as
+             * well as postponed sessions that still exist in the planning.
+             */
             $blockingSessions = $upcomingSessions
-                ->filter(
-                    fn (StudySession $session): bool => $session->postponed_at === null
-                        && ! in_array($session->id, $reusableSessionIds, true)
+                ->reject(
+                    fn (StudySession $session): bool => in_array($session->id, $reusableSessionIds, true)
                 )
                 ->groupBy(
                     fn (StudySession $session): string => $session->session_date->toDateString()
@@ -258,8 +307,7 @@ class StudyPlanGenerator
                     $date->addDay()
                 ) {
                     foreach (
-                        $availabilityByWeekday->get($date->dayOfWeekIso, collect())
-                        as $availability
+                        $availabilityByWeekday->get($date->dayOfWeekIso, collect()) as $availability
                     ) {
                         $windowStart = Carbon::parse(
                             $date->toDateString().' '.$availability->start_time
@@ -269,18 +317,18 @@ class StudyPlanGenerator
                             $date->toDateString().' '.$availability->end_time
                         );
 
+                        if ($windowEnd->lessThanOrEqualTo($windowStart)) {
+                            continue;
+                        }
+
                         $cursor = $windowStart->copy();
 
                         if ($date->isToday() && $cursor->lessThan($now)) {
                             $cursor = $now->copy()->startOfMinute();
                             $remainder = $cursor->minute % 5;
 
-                            if ($remainder !== 0) {
+                            if ($cursor->lessThan($now) || $remainder !== 0) {
                                 $cursor->addMinutes(5 - $remainder);
-                            }
-
-                            if ($cursor->lessThan($now)) {
-                                $cursor->addMinutes(5);
                             }
                         }
 
@@ -298,7 +346,7 @@ class StudyPlanGenerator
 
                         while (
                             $cursor->copy()
-                                ->addMinutes(15)
+                                ->addMinutes(self::MIN_SESSION_MINUTES)
                                 ->lessThanOrEqualTo($windowEnd)
                         ) {
                             $workloadIndex = $this->nextWorkloadIndex($workloads, $date);
@@ -309,7 +357,10 @@ class StudyPlanGenerator
 
                             $workload = $workloads[$workloadIndex];
 
-                            $availableMinutes = (int) $cursor->diffInMinutes($windowEnd);
+                            $availableMinutes = max(
+                                0,
+                                (int) $cursor->diffInMinutes($windowEnd)
+                            );
 
                             $duration = (int) (floor(
                                 min(
@@ -319,7 +370,7 @@ class StudyPlanGenerator
                                 ) / 5
                             ) * 5);
 
-                            if ($duration < 15) {
+                            if ($duration < self::MIN_SESSION_MINUTES) {
                                 break;
                             }
 
@@ -336,7 +387,7 @@ class StudyPlanGenerator
                             );
 
                             if ($conflictEnd !== null) {
-                                $cursor = $conflictEnd->addMinutes(self::BREAK_MINUTES);
+                                $cursor = $conflictEnd->copy()->addMinutes(self::BREAK_MINUTES);
 
                                 continue;
                             }
@@ -344,7 +395,7 @@ class StudyPlanGenerator
                             $schedule[] = [
                                 'subject_id' => $workload['subject']->id,
                                 'chapter_id' => $workload['chapter']->id,
-                                'exam_id' => $workload['exam']->id,
+                                'exam_id' => $workload['exam']?->id,
                                 'title' => 'Réviser : '.$workload['chapter']->title,
                                 'session_date' => $date->toDateString(),
                                 'start_time' => $cursor->format('H:i'),
@@ -355,7 +406,7 @@ class StudyPlanGenerator
 
                             $workloads[$workloadIndex]['remaining_minutes'] -= $duration;
 
-                            $cursor = $sessionEnd->addMinutes(self::BREAK_MINUTES);
+                            $cursor = $sessionEnd->copy()->addMinutes(self::BREAK_MINUTES);
                         }
                     }
                 }
@@ -402,19 +453,34 @@ class StudyPlanGenerator
 
             foreach ($workloads as $workload) {
                 if ($workload['remaining_minutes'] > 0) {
-                    $warnings[] = "Temps disponible insuffisant pour {$workload['subject']->name} : {$workload['remaining_minutes']} minutes restent à planifier avant le {$workload['exam']->exam_date->format('d/m/Y')}.";
+                    $deadlineLabel = $workload['exam'] !== null
+                        ? "avant le {$workload['exam']->exam_date->format('d/m/Y')}"
+                        : 'dans les '.self::DEFAULT_PLANNING_DAYS.' prochains jours';
+
+                    $warnings[] = "Temps disponible insuffisant pour {$workload['subject']->name} : {$workload['remaining_minutes']} minutes restent à planifier {$deadlineLabel}.";
                 }
             }
 
-            if ($workloads === [] && $warnings === []) {
-                $warnings[] = 'Aucun chapitre restant à planifier pour les examens à venir.';
+            if ($schedule === [] && $workloads !== [] && $availabilityByWeekday->isNotEmpty()) {
+                $deadline = $lastPlanningDate?->format('d/m/Y');
+
+                $warnings[] = $deadline === null
+                    ? "Aucune séance n'a pu être placée dans vos disponibilités. Vérifiez vos jours et heures de disponibilité."
+                    : "Aucune séance n'a pu être placée dans vos disponibilités avant le {$deadline}. Vérifiez vos jours et heures de disponibilité ou libérez des créneaux déjà occupés.";
             }
 
+            $generatedCount = max(0, count($schedule) - $reusedCount);
+
+            $message = match (true) {
+                $generatedCount > 0 && $reorganize => 'Le planning a été réorganisé. Les séances terminées ont été conservées.',
+                $generatedCount > 0 => 'Le planning a été généré à partir de vos examens, chapitres et disponibilités.',
+                $reusedCount > 0 => 'Le planning est déjà à jour : aucune nouvelle séance n’a été nécessaire.',
+                default => 'Aucune séance n’a été générée.',
+            };
+
             return [
-                'message' => $reorganize
-                    ? 'Le planning a été réorganisé. Les séances terminées ont été conservées.'
-                    : 'Le planning a été généré à partir de vos examens, chapitres et disponibilités.',
-                'generated_count' => max(0, count($schedule) - $reusedCount),
+                'message' => $message,
+                'generated_count' => $generatedCount,
                 'reused_count' => $reusedCount,
                 'planned_minutes' => $plannedMinutes,
                 'priority_scores' => $priorities,
@@ -424,7 +490,7 @@ class StudyPlanGenerator
     }
 
     /**
-     * @param array<int, array<string, mixed>> $workloads
+     * @param  array<int, array<string, mixed>>  $workloads
      */
     private function nextWorkloadIndex(array $workloads, Carbon $date): ?int
     {
@@ -433,7 +499,7 @@ class StudyPlanGenerator
         foreach ($workloads as $index => $workload) {
             if (
                 $workload['remaining_minutes'] > 0
-                && $workload['exam']->exam_date->toDateString() > $date->toDateString()
+                && $workload['deadline']->greaterThanOrEqualTo($date)
             ) {
                 $eligibleIndexes[] = $index;
             }
@@ -458,7 +524,7 @@ class StudyPlanGenerator
                     );
 
                 return ($rightScore <=> $leftScore)
-                    ?: ($leftWorkload['exam']->exam_date <=> $rightWorkload['exam']->exam_date)
+                    ?: ($leftWorkload['deadline'] <=> $rightWorkload['deadline'])
                     ?: ($leftWorkload['chapter']->position <=> $rightWorkload['chapter']->position)
                     ?: ($leftWorkload['chapter']->id <=> $rightWorkload['chapter']->id);
             }
@@ -468,7 +534,7 @@ class StudyPlanGenerator
     }
 
     /**
-     * @param Collection<int, StudySession> $sessions
+     * @param  Collection<int, StudySession>  $sessions
      */
     private function findConflict(
         Collection $sessions,

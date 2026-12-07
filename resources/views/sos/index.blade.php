@@ -12,7 +12,7 @@
 >
     <header class="page-header">
         <div>
-            <p class="text-sm font-medium text-primary uppercase tracking-wider mb-1">Préparation urgente</p>
+            <p class="eyebrow mb-1">Préparation urgente</p>
             <h1 class="page-title">SOS Exam</h1>
             <p class="page-subtitle mt-1">Priorisez vos révisions à partir de vos examens et devoirs les plus importants.</p>
         </div>
@@ -176,7 +176,7 @@
             <form id="examForm" novalidate>
                 <div class="modal-header">
                     <div>
-                        <p class="text-sm font-medium text-primary uppercase tracking-wider">Échéances académiques</p>
+                        <p class="eyebrow">Échéances académiques</p>
                         <h2 class="modal-title text-lg font-semibold text-text" id="examModalTitle">Ajouter un examen</h2>
                     </div>
                     <button type="button" class="btn-ghost btn-icon p-2" data-bs-dismiss="modal" aria-label="Fermer">
@@ -219,45 +219,3 @@
     </div>
 </section>
 @endsection
-
-@push('scripts')
-<script>
-document.addEventListener('DOMContentLoaded', function() {
-    const modal = document.getElementById('examModal');
-    const addBtn = document.getElementById('addExamButton');
-    const closeBtns = modal?.querySelectorAll('[data-bs-dismiss="modal"]');
-    const form = document.getElementById('examForm');
-
-    function openModal() {
-        modal.classList.remove('hidden');
-        modal.setAttribute('aria-hidden', 'false');
-        document.body.style.overflow = 'hidden';
-        document.getElementById('examSubject')?.focus();
-    }
-
-    function closeModal() {
-        modal.classList.add('hidden');
-        modal.setAttribute('aria-hidden', 'true');
-        document.body.style.overflow = '';
-        form?.reset();
-        document.getElementById('examId').value = '';
-        document.getElementById('examModalTitle').textContent = 'Ajouter un examen';
-        document.getElementById('saveExamButton').textContent = 'Enregistrer';
-        modal.querySelectorAll('.invalid-feedback').forEach(el => el.classList.add('hidden'));
-        modal.querySelectorAll('.input-error').forEach(el => el.classList.remove('input-error'));
-    }
-
-    addBtn?.addEventListener('click', openModal);
-
-    closeBtns?.forEach(btn => btn.addEventListener('click', closeModal));
-
-    modal?.addEventListener('click', function(e) {
-        if (e.target === modal) closeModal();
-    });
-
-    document.addEventListener('keydown', function(e) {
-        if (e.key === 'Escape' && !modal.classList.contains('hidden')) closeModal();
-    });
-});
-</script>
-@endpush

@@ -5,7 +5,7 @@
 @section('content')
 <div class="auth-panel">
     <div class="mb-8">
-        <p class="text-sm font-medium text-primary uppercase tracking-wider mb-2">Espace étudiant</p>
+        <p class="eyebrow mb-2">Espace étudiant</p>
         <h1 class="auth-heading">Connexion</h1>
         <p class="auth-subheading">Connectez-vous pour retrouver et organiser vos matières.</p>
     </div>
@@ -51,7 +51,7 @@
         <div>
             <div class="flex items-center justify-between mb-2">
                 <label for="password" class="label mb-0">Mot de passe <span class="text-danger" aria-hidden="true">*</span></label>
-                <a href="{{ route('password.request') }}" class="text-sm text-primary hover:text-primary-dark font-medium">Mot de passe oublié ?</a>
+                <a href="{{ route('password.request') }}" class="text-sm font-medium text-primary hover:text-primary-dark">Mot de passe oublié ?</a>
             </div>
             <input
                 type="password"
