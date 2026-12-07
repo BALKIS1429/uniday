@@ -156,7 +156,7 @@
             </p>
         </div>
 
-        <p class="text-center text-xs text-text-muted mt-6">En vous inscrivant, vous acceptez nos <a href="#" class="text-primary hover:underline">Conditions d'utilisation</a> et notre <a href="#" class="text-primary hover:underline">Politique de confidentialité</a>.</p>
+        <p class="text-center text-xs text-text-muted mt-6">En vous inscrivant, vous acceptez les conditions d'utilisation et la politique de confidentialité du service.</p>
     </div>
 </div>
 @endsection

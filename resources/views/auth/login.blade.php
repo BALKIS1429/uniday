@@ -83,10 +83,7 @@
     </div>
 
     <p class="mt-6 text-center text-xs text-text-muted">
-        En vous connectant, vous acceptez nos
-        <a href="#" class="text-primary hover:underline">Conditions d'utilisation</a>
-        et notre
-        <a href="#" class="text-primary hover:underline">Politique de confidentialité</a>.
+        En vous connectant, vous acceptez les conditions d'utilisation et la politique de confidentialité du service.
     </p>
 </div>
 @endsection

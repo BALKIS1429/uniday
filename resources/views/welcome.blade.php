@@ -63,7 +63,7 @@
                         </div>
 
                         <p class="mt-6 text-sm text-text-muted animate-in stagger-5">
-                            Aucun engagement • Pas de carte bancaire • Annulation en un clic
+                            Inscription simple • Données privées • Organisation centralisée
                         </p>
                     </div>
 
@@ -81,7 +81,7 @@
                                         <div class="w-3 h-3 rounded-full bg-yellow-400"></div>
                                         <div class="w-3 h-3 rounded-full bg-green-400"></div>
                                     </div>
-                                    <div class="flex-1 text-center text-sm text-text-muted font-mono">dashboard.uniday.app</div>
+                                    <div class="flex-1 text-center text-sm text-text-muted font-mono">Aperçu du tableau de bord</div>
                                 </div>
                                 <div class="p-6 lg:p-8">
                                     <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
@@ -159,14 +159,11 @@
             <section class="py-12 px-4 sm:px-6 lg:px-8 border-t border-border bg-surface/50">
                 <div class="max-w-7xl mx-auto">
                     <div class="flex flex-wrap items-center justify-center gap-8 text-text-muted text-sm font-medium">
-                        <span>Déjà utilisé par</span>
-                        <span class="font-bold text-text">2 000+</span>
-                        <span>étudiants</span>
+                        <span class="font-bold text-text">Matières centralisées</span>
                         <span class="w-px h-6 bg-border mx-2"></span>
-                        <span>98%</span>
-                        <span>de satisfaction</span>
+                        <span class="font-bold text-text">Planning intelligent</span>
                         <span class="w-px h-6 bg-border mx-2"></span>
-                        <span>Gratuit pour les étudiants</span>
+                        <span class="font-bold text-text">Progression suivie</span>
                     </div>
                 </div>
             </section>
@@ -334,27 +331,21 @@
                             <ul class="space-y-2 text-text-muted text-sm">
                                 <li><a href="#features" class="hover:text-text transition-colors">Fonctionnalités</a></li>
                                 <li><a href="#how-it-works" class="hover:text-text transition-colors">Comment ça marche</a></li>
-                                <li><a href="{{ route('register') }}" class="hover:text-text transition-colors">Tarifs</a></li>
-                                <li><a href="#" class="hover:text-text transition-colors">Changelog</a></li>
+                                <li><a href="{{ route('register') }}" class="hover:text-text transition-colors">Créer un compte</a></li>
+                                <li><a href="#features" class="hover:text-text transition-colors">Fonctionnalités</a></li>
                             </ul>
                         </div>
                         <div>
                             <h4 class="font-semibold text-text mb-4">Support</h4>
                             <ul class="space-y-2 text-text-muted text-sm">
-                                <li><a href="#" class="hover:text-text transition-colors">Centre d'aide</a></li>
-                                <li><a href="#" class="hover:text-text transition-colors">Contact</a></li>
-                                <li><a href="#" class="hover:text-text transition-colors">Communauté</a></li>
-                                <li><a href="#" class="hover:text-text transition-colors">Signaler un bug</a></li>
+                                <li><a href="#features" class="hover:text-text transition-colors">Centre d'aide</a></li>
+                                <li><a href="#how-it-works" class="hover:text-text transition-colors">Comment démarrer</a></li>
+                                <li><a href="{{ route('register') }}" class="hover:text-text transition-colors">Créer un compte</a></li>
                             </ul>
                         </div>
                     </div>
                     <div class="flex flex-col md:flex-row items-center justify-between gap-4 pt-8 border-t border-border">
                         <p class="text-sm text-text-muted">© {{ date('Y') }} UniDay. Tous droits réservés.</p>
-                        <div class="flex items-center gap-6 text-sm text-text-muted">
-                            <a href="#" class="hover:text-text transition-colors">Confidentialité</a>
-                            <a href="#" class="hover:text-text transition-colors">Conditions</a>
-                            <a href="#" class="hover:text-text transition-colors">Cookies</a>
-                        </div>
                     </div>
                 </div>
             </footer>

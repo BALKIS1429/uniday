@@ -14,6 +14,10 @@ class ExampleTest extends TestCase
     {
         $response = $this->get('/');
 
-        $response->assertStatus(200);
+        $response->assertOk()
+            ->assertSee('Organisez vos études')
+            ->assertDontSee('2 000+')
+            ->assertDontSee('98%')
+            ->assertDontSee('dashboard.uniday.app');
     }
 }
